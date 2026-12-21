@@ -96,6 +96,7 @@ begin
     'olusturma', v_s.olusturma, 'benim', v_s.soran_id = p_kullanici,
     'soran', (select takma_ad::text from public.kullanici where id = v_s.soran_id),
     'ders', (select ad from public.ders where id = v_s.ders_id),
+    'sinav_turu', (select sinav_turu from public.ders where id = v_s.ders_id),
     'kazanim', (select jsonb_build_object('kod', kod, 'aciklama', aciklama) from public.kazanim where id = v_s.kazanim_id),
     'ai_ipucu', v_s.ai_ipucu, 'ai_cozum', v_s.ai_cozum,
     'cevaplar', coalesce((

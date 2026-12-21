@@ -113,6 +113,7 @@
     "web": {
       "bundler": "metro",
       "output": "single",
+      "lang": "tr",
       "favicon": "./assets/favicon.png",
       "name": "KMY Arena"
     },

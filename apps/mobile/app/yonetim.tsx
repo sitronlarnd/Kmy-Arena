@@ -18,9 +18,11 @@ const PANEL = process.env.EXPO_PUBLIC_PANEL_URL ?? "https://panel-ten-green.verc
 export default function Yonetim() {
   const tema = useTema();
   // Öğretmen yalnız kendi sınıflarını görür; dershane geneli özet yetkisi olmayan role istek atılmaz
-  const yetkiler = useQuery({ queryKey: ["y-yetki"], queryFn: async () => ((await supabase.rpc("yetkilerim")).data ?? []) as { yetki_kod: string }[] }).data ?? [];
+  const yetkiler = useQuery({ queryKey: ["y-yetki"], queryFn: async () => ((await supabase.rpc("yetkilerim")).data ?? []) as { yetki_kod: string; sube_id: string | null }[] }).data ?? [];
   const yetkili = (kod: string) => yetkiler.some((y) => y.yetki_kod === kod);
-  const ozet = useQuery({ queryKey: ["y-ozet"], enabled: yetkili("rapor.oku"), queryFn: async () => { const r = await supabase.rpc("panel_dershane_ozet"); return r.error ? null : (r.data as Ozet); } }).data;
+  // Özet tüm dershaneyi kapsar; yetkisi tek şubeyle sınırlı müdüre sınıf listesi yeter
+  const tumDershane = yetkiler.some((y) => y.yetki_kod === "rapor.oku" && !y.sube_id);
+  const ozet = useQuery({ queryKey: ["y-ozet"], enabled: tumDershane, queryFn: async () => { const r = await supabase.rpc("panel_dershane_ozet"); return r.error ? null : (r.data as Ozet); } }).data;
   const siniflar = useQuery({ queryKey: ["y-sinif"], queryFn: async () => ((await supabase.rpc("panel_siniflarim")).data ?? []) as Sinif[] }).data ?? [];
   const rehberlik = useQuery({ queryKey: ["y-rehber"], enabled: yetkili("rehberlik.oku"), queryFn: async () => { const r = await supabase.rpc("panel_rehberlik"); return r.error ? null : (r.data as Rehberlik); } }).data;
   const kutu = (ikon: typeof Users, renk: string, deger: string | number, etiket: string) => (

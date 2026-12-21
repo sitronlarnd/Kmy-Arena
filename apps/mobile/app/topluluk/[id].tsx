@@ -1,4 +1,4 @@
-import { SIKLAR, type Sik } from "@kmy/shared";
+import { SIKLAR, sikSayisi, type Sik, type SinavTuru } from "@kmy/shared";
 import { t, type MetinAnahtari } from "@kmy/shared/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, Stack, useLocalSearchParams } from "expo-router";
@@ -24,7 +24,7 @@ interface Cevap {
 }
 interface Detay {
   id: string; metin: string; gorsel_url: string | null; durum: "acik" | "cozuldu" | "gizli"; olusturma: string; benim: boolean;
-  soran: string; ders: string; kazanim: { kod: string; aciklama: string } | null; ai_ipucu: string | null; ai_cozum: string | null; cevaplar: Cevap[];
+  soran: string; ders: string; sinav_turu: SinavTuru | null; kazanim: { kod: string; aciklama: string } | null; ai_ipucu: string | null; ai_cozum: string | null; cevaplar: Cevap[];
 }
 
 export default function ToplulukDetay() {
@@ -150,7 +150,7 @@ export default function ToplulukDetay() {
               <Metin tur="altbaslik">{t("topluluk.cevapla")}</Metin>
               <Metin tur="etiket" soluk>{t("topluluk.sik")}</Metin>
               <View style={{ flexDirection: "row", gap: 8 }}>
-                {SIKLAR.slice(0, 5).map((h) => (
+                {SIKLAR.slice(0, d.sinav_turu ? sikSayisi(d.sinav_turu) : 5).map((h) => (
                   <Basilabilir key={h} onPress={() => setSik(sik === h ? null : h)} secili={sik === h} etiket={h}>
                     <View style={{ width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: sik === h ? tema.vurgu : tema.kenar, backgroundColor: sik === h ? tema.vurgu : tema.yuzey2 }}>
                       <Metin tur="altbaslik" renk={sik === h ? "#fff" : tema.metin}>{h}</Metin>

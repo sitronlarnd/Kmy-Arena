@@ -52,11 +52,11 @@ export function Metin({ tur = "govde", renk, soluk, ortala, stil, children, ...p
       style={[
         yazi(m.agirlik),
         { fontSize: m.boyut, lineHeight: m.satir, letterSpacing: m.harf, color: renk ?? (soluk ? tema.soluk : tema.metin), textAlign: ortala ? "center" : undefined },
-        tur === "etiket" ? { textTransform: "uppercase" } : null,
         stil,
       ]}
     >
-      {children}
+      {/* textTransform cihaz diline bakar ve "i"yi "I" yapar; Türkçe büyütme burada */}
+      {tur === "etiket" && typeof children === "string" ? children.toLocaleUpperCase("tr") : children}
     </Text>
   );
 }

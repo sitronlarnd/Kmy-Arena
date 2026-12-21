@@ -73,7 +73,7 @@ cp .env.example .env                          # değerleri doldur
 
 Sunucu kurulumu `sunucu/BENIOKU.md` dosyasında; ortam değişkenlerinin tamamı `sunucu/.env.ornek` içinde açıklamalıdır. `apps/*/vercel.json` dosyaları Vercel'e dönmek istenirse diye durur; `apps/api/vercel.json` içindeki zamanlama listesini sunucudaki zamanlayıcı da okur.
 
-API'nin zamanlanmış işleri (`apps/api/vercel.json`): `havuz-doldur` her 10 dakikada (yalnızca yapay zekâ açıksa; kapalıyken bir şey yapmaz), `kalibrasyon` her gece (20+ cevaplı soruların gerçek zorluğu), `cevap-bolumu` her ayın 25'i, `bildirim-gonder` her 5 dakikada (push kuyruğu, sessiz saatlere uyar), `seri-hatirlat` her akşam 19:00, `veli-haftalik` pazar 17:00 (Resend tanımlıysa), `hesap-sil` her gece (30 günü dolan silme talepleri), `lisans-takip` her sabah (vadesi geçen lisansı askıya alır, bitişe 14/3 gün kala uyarır).
+API'nin zamanlanmış işleri (`apps/api/vercel.json`): `havuz-doldur` her 10 dakikada (soru havuzunu şablonlardan doldurur, yapay zekâ kullanmaz), `kalibrasyon` her gece (20+ cevaplı soruların gerçek zorluğu), `cevap-bolumu` her ayın 25'i, `bildirim-gonder` her 5 dakikada (push kuyruğu, sessiz saatlere uyar), `seri-hatirlat` her akşam 19:00, `veli-haftalik` pazar 17:00 (Resend tanımlıysa), `hesap-sil` her gece (30 günü dolan silme talepleri), `lisans-takip` her sabah (vadesi geçen lisansı askıya alır, bitişe 14/3 gün kala uyarır).
 
 iOS derlemesi GitHub Actions'ta alınır (`docs/MAGAZA.md`).
 

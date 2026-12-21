@@ -14,6 +14,8 @@ Veritabanı ve giriş sistemi Supabase'de kalır; sunucuya veritabanı kurulmaz.
 
 ## İlk kurulum
 
+**0. Veritabanı.** Kod `main` dalına alındıktan sonra GitHub → Actions → **Supabase'e yükle** → Run workflow (alanları boş bırak). Yeni tabloları ekler; sunucu bundan sonra kurulmalı.
+
 **1. Cloudflare → DNS.** Dört A kaydı ekle, hepsi sunucunun IP'sine: `arena`, `arena-app`, `arena-panel`, `arena-api`. Kurulum bitene kadar bulut simgesi **gri** (DNS only) kalsın.
 
 **2. Depo anahtarı.** Sunucudaki KMYAI anahtarı yalnızca o depoyu açar; Arena için ayrı bir anahtar gerekir:
@@ -52,7 +54,9 @@ cd /opt/kmy-arena && bash sunucu/kur.sh nginx
 
 **8. Supabase → Authentication → URL Configuration:** Site URL `https://arena-app.kmyai.cloud`, Redirect URLs'e `https://arena-panel.kmyai.cloud/**` ekle.
 
-**9. Vercel'i kapat.** Dört adres açılıyorsa Vercel'deki Arena projelerini sil ya da duraklat. İkisi birden açık kalırsa zamanlanmış işler (bildirim, lig kapanışı) iki kez çalışır.
+**9. Soruları ve örnek dershaneyi yükle.** Panelde Merkez → Soru havuzu → **Bütün havuzu doldur**. Bitince GitHub'da **Supabase'e yükle** işini bu kez `yayin_dosya` = `04_ornek_dershane.sql` ile çalıştır.
+
+**10. Vercel'i kapat.** Dört adres açılıyorsa Vercel'deki Arena projelerini sil ya da duraklat. İkisi birden açık kalırsa zamanlanmış işler (bildirim, lig kapanışı) iki kez çalışır.
 
 ## Güncelleme
 

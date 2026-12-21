@@ -18,7 +18,7 @@ do $$ begin perform setseed(0.4217); end $$;
 
 do $$ begin
   if (select count(*) from public.soru where durum = 'dogrulandi' and dershane_id is null) < 1500 then
-    raise exception 'Soru havuzu henüz dolu değil. Önce havuz-doldur işini çalıştırın (Merkez → Soru havuzu → Şimdi doldur).';
+    raise exception 'Soru havuzu henüz dolu değil. Önce havuz-doldur işini çalıştırın (Merkez → Soru havuzu → Bütün havuzu doldur).';
   end if;
 end $$;
 
