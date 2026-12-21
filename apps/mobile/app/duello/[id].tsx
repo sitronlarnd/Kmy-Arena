@@ -2,7 +2,7 @@ import { SIKLAR, type Sik } from "@kmy/shared";
 import { t, type MetinAnahtari } from "@kmy/shared/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack, router, useLocalSearchParams } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { BookOpenCheck, Check, Lock, Minus, RotateCcw, Timer, Trophy, X } from "lucide-react-native";
 import { AppState, ScrollView, View } from "react-native";
@@ -14,8 +14,10 @@ import { Avatar, RobotAvatar } from "@/bilesenler/sanat";
 import { SikKarti } from "@/bilesenler/SikKarti";
 import { Basilabilir, Dugme, Etiket, Halka, Kart, Metin, titret } from "@/bilesenler/ui";
 import { api, ApiHatasi } from "@/lib/api";
+import { konuAdi } from "@/lib/konu";
 import { useOyun } from "@/lib/oyun";
 import { olculenRtt, saatGuncelle, sunucuSimdi } from "@/lib/saat";
+import { useMufredat } from "@/lib/sorgular";
 import { supabase } from "@/lib/supabase";
 import { BOYUT, GRADYAN, OYUN, golge, useTema, yazi } from "@/lib/tema";
 
@@ -71,6 +73,8 @@ export default function DuelloOyun() {
   const sorgu = useQueryClient();
   const { id } = useLocalSearchParams<{ id: string }>();
   const oyun = useOyun().data;
+  const mufredat = useMufredat().data;
+  const konular = useMemo(() => new Map((mufredat ?? []).flatMap((x) => x.uniteler.flatMap((u) => u.kazanimlar.map((k) => [k.kod, k.aciklama] as const)))), [mufredat]);
   const [d, setD] = useState<Durum | null>(null);
   const [hata, setHata] = useState<string | null>(null);
   const [simdi, setSimdi] = useState(sunucuSimdi());
@@ -257,7 +261,7 @@ export default function DuelloOyun() {
               </Halka>
               <View style={{ flex: 1 }}>
                 <Metin tur="kucuk" soluk>{t("duello.tur", { n: tur.sira, toplam: d.tur_sayisi })}</Metin>
-                <Metin tur="kucuk" soluk numberOfLines={1}>{tur.soru.kazanim}</Metin>
+                <Metin tur="kucuk" soluk numberOfLines={1}>{konuAdi(konular.get(tur.soru.kazanim)) || tur.soru.kazanim}</Metin>
               </View>
               {tur.rakip_cevapladi && tur.ben_dogru === null && <Etiket metin={t("duello.rakipCevapladi")} renk={OYUN.ates} ikon={Timer} />}
             </View>

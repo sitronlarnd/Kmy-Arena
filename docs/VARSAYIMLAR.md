@@ -84,3 +84,10 @@ Belirsiz kalan noktalarda en makul varsayım yapıldı ve buraya yazıldı.
 54. **Merkez paneli** 2FA zorunlu; hata izleme (Sentry) entegre edilmedi, hatalar Vercel günlüklerinden ve `/merkez/sistem` sağlık ekranından izlenir.
 55. **Deneme sonuçları** Excel/CSV ile öğrenci no veya ad-soyad eşleşerek alınır; eşleşmeyen satırlar atlanır ve listelenir.
 
+## Aralık 2026 kararları (öncekilerle çelişirse bunlar geçerli)
+
+56. **Yapay zekâ kapalı.** Sorular `packages/shared/src/sablon` şablonlarından gelir; asistan, fotoğraftan çözme ve AI ile üretme menülerde görünmez. Yukarıdaki model, prompt, bütçe ve hız sınırı maddeleri yalnızca bir gün açılırsa geçerlidir.
+57. **Barındırma Vercel değil, KMYAI'nin sunucusu.** Ayrı Docker konteynerleri, ayrı alt alan adları. Veritabanı Supabase'de kalır: sunucuda 8 GB bellek var ve yedekleme, Auth, Storage hazır geliyor.
+58. **Engelleme sessizdir.** Öğrenci birini engelleyince onun mesaj, soru ve cevaplarını görmez, ondan düello daveti almaz; karşı tarafa haber verilmez. Personel her şeyi görmeyi sürdürür.
+59. **Topluluk akışı öğrencinin kendi dersleriyle sınırlıdır:** 8. sınıf öğrencisine AYT Kimya sorusu gelmez.
+60. **Yalnızca iPhone.** iPad'de iPhone uygulaması olarak açılır; ayrı tablet tasarımı yoktur.

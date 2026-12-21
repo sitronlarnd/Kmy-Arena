@@ -281,3 +281,10 @@ Emoji tabanlı arayüz kaldırıldı: lucide ikonları, özgün SVG karakter/bos
 - **Mobil:** turnuva ve canlı yarışma ekranları, personel için Yönetim ekranı, bildirim ayarları, şifre değiştirme, hesap silme, bakım / zorunlu güncelleme / duyuru kapısı.
 - Migrasyonlar 0024–0028, veritabanı test grupları 20–22.
 
+## Kendi sunucusu, App Store ve canlı demo (2026-12-21)
+
+- **Sunucu (`sunucu/`):** Vercel yerine KMYAI'nin sunucusunda, ondan bağımsız beş konteyner; ayrı alt alan adları, ayrı Nginx dosyası, bellek ve işlemci sınırı. `kur.sh` kurar, günceller, durumu gösterir, kaldırır. Zamanlanmış işleri `zamanlayici.mjs` çalıştırır.
+- **App Store:** Mac'siz derleme (`ios.yml`) ve mağaza sayfası (`ios-magaza.yml`); Türkçe metinler, 8 ekran görüntüsü, inceleme notu, gizlilik bildirimi, `/destek` sayfası. Adımlar `docs/MAGAZA.md`.
+- **Engelleme (0033):** öğrenci, rahatsız eden kişinin mesaj, soru ve cevaplarını kendine kapatabilir (App Store 1.2). Topluluk akışı öğrencinin kendi dersleriyle sınırlandı.
+- **Canlı demo (`/demo`):** girişsiz; kurgusal "Kuzey Fener Akademi" dershanesinin öğrenci, öğretmen, yönetici ve veli ekranları.
+- **Düzeltmeler:** boş bırakılan ortam değişkeni artık tanımsız sayılır (API açılmıyordu); düelloda konu kodu yerine konu adı; aynı terimi ekleyip çıkaran karekök sorusu engellendi; açık temada okunmayan turkuaz etiketler koyultuldu.

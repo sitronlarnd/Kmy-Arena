@@ -98,10 +98,19 @@ function parlaklik(hex: string): number {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
-/** Dershane rengi koyu zeminde okunmuyorsa yazı/ikon için açılmış hâli (kontrast ≥ 4,5). */
+/** #rrggbb rengini siyaha doğru koyultur (o: 0-1). */
+function koyult(hex: string, o: number): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  if (hex.length !== 7 || Number.isNaN(n)) return hex;
+  return `#${[n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.round(c * (1 - o)).toString(16).padStart(2, "0")).join("")}`;
+}
+/** Renk zeminde okunmuyorsa yazı/ikon için uygun hâli: koyu temada açılır, açık temada koyulur (kontrast ≥ 4,5). */
 function okunurVurgu(hex: string, koyu: boolean): string {
-  if (!koyu) return hex;
   let r = hex;
+  if (!koyu) {
+    for (let o = 0.1; o < 0.8 && 1.05 / (parlaklik(r) + 0.05) < 5; o += 0.1) r = koyult(hex, o);
+    return r;
+  }
   for (let o = 0.1; o < 0.8 && (parlaklik(r) + 0.05) / 0.062 < 5; o += 0.1) r = aciklastir(hex, o);
   return r;
 }
@@ -110,6 +119,6 @@ export function useTema() {
   const koyu = useColorScheme() !== "light";
   const vurgu = useOturum((s) => s.dershane?.ana_renk) ?? "#7C5CFA";
   const r = koyu ? KOYU : ACIK;
-  return { ...r, vurgu, vurguMetin: okunurVurgu(vurgu, koyu), vurguGradyan: [vurgu, GRADYAN.vurgu[1]] as const, koyu };
+  return { ...r, vurgu, vurguMetin: okunurVurgu(vurgu, koyu), elmasMetin: okunurVurgu(OYUN.elmas, koyu), vurguGradyan: [vurgu, GRADYAN.vurgu[1]] as const, koyu };
 }
 export type Tema = ReturnType<typeof useTema>;

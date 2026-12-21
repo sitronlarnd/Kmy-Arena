@@ -1,0 +1,43 @@
+# App Store sayfasını doldurur: ad, açıklama, anahtar kelimeler, ekran görüntüleri, inceleme hesabı.
+# İçerik apps/mobile/magaza/ klasöründen gelir. İstenirse son build'i incelemeye de gönderir.
+# Önce App Store Connect'te uygulama kaydı elle açılmış olmalı (docs/MAGAZA.md, 2. adım).
+# Gizli değerler: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, INCELEME_SIFRE (örnek dershane şifresi), INCELEME_TELEFON (+90…), INCELEME_EPOSTA, INCELEME_AD, INCELEME_SOYAD
+name: iOS mağaza sayfası
+on:
+  workflow_dispatch:
+    inputs:
+      surum: { description: "Sürüm", required: true, default: "1.0.0" }
+      gonder: { description: "İncelemeye de gönder", type: boolean, default: false }
+
+jobs:
+  magaza:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env: { LC_ALL: en_US.UTF-8, FASTLANE_SKIP_UPDATE_CHECK: "1", FASTLANE_HIDE_CHANGELOG: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: İnceleme bilgileri
+        working-directory: apps/mobile/magaza
+        env:
+          SIFRE: ${{ secrets.INCELEME_SIFRE }}
+          TELEFON: ${{ secrets.INCELEME_TELEFON }}
+          EPOSTA: ${{ secrets.INCELEME_EPOSTA }}
+          AD: ${{ secrets.INCELEME_AD }}
+          SOYAD: ${{ secrets.INCELEME_SOYAD }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in SIFRE TELEFON EPOSTA AD SOYAD KID ISS P8; do [ -n "${!v}" ] || { echo "::error::Eksik gizli değer: $v"; exit 1; }; done
+          R=metin/review_information
+          printf %s "$SIFRE" > $R/demo_password.txt; printf %s "$TELEFON" > $R/phone_number.txt; printf %s "$EPOSTA" > $R/email_address.txt
+          printf %s "$AD" > $R/first_name.txt; printf %s "$SOYAD" > $R/last_name.txt
+          python3 -c 'import json,os;json.dump({"key_id":os.environ["KID"],"issuer_id":os.environ["ISS"],"key":os.environ["P8"],"in_house":False},open(os.environ["RUNNER_TEMP"]+"/asc.json","w"))'
+      - name: Mağaza sayfasını yükle
+        working-directory: apps/mobile/magaza
+        env: { SURUM: "${{ inputs.surum }}", GONDER: "${{ inputs.gonder }}" }
+        run: |
+          fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_identifier cloud.kmyai.arena --app_version "$SURUM" \
+            --metadata_path ./metin --screenshots_path ./ekran --overwrite_screenshots true --skip_binary_upload true \
+            --submit_for_review "$GONDER" --automatic_release true --precheck_include_in_app_purchases false --force true \
+            --submission_information '{"add_id_info_uses_idfa":false,"export_compliance_uses_encryption":false}'

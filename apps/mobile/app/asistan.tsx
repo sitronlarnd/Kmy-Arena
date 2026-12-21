@@ -116,7 +116,7 @@ export default function Asistan() {
         <ScrollView ref={kaydir} contentContainerStyle={{ padding: 16, gap: 10, maxWidth: 760, width: "100%", alignSelf: "center" }}>
           {d?.fotograf && (
             <Kart vurgu={OYUN.elmas}>
-              <Etiket metin={t("fotograf.okunanSoru")} renk={OYUN.elmas} />
+              <Etiket metin={t("fotograf.okunanSoru")} renk={tema.elmasMetin} />
               <MatematikMetni md={d.fotograf.metinMd} renk={tema.metin} boyut={BOYUT.govde} />
               {(Object.entries(d.fotograf.siklar) as Array<[Sik, string]>).map(([h, m]) => (
                 <View key={h} style={{ flexDirection: "row", gap: 8 }}>

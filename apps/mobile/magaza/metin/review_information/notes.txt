@@ -1,0 +1,15 @@
+KMY Arena is a question-practice app for students of Turkish tutoring centers preparing for the national LGS and YKS exams. The interface and content are in Turkish.
+
+ACCESS: Centers license the service for their whole student body. Students sign up with an invitation code from their center, so please use the demo account above. Tap "Giriş yap" and enter the e-mail address and password. The demo center "Kuzey Fener Akademi" and all its students are fictional. A parent account (veli@kuzeyfener.demo) uses the same password.
+
+WHERE TO LOOK:
+- Arena tab > "Türkçe çöz": answer questions.
+- Düello tab > "Antrenman robotu": play a live match without a second person.
+- Klan tab: clan, weekly boss, clan chat.
+- Profil tab > "Hesabımı sil": in-app account deletion.
+
+USER CONTENT: community posts and clan chat are visible only inside one center, under nicknames. There is a word and personal-data filter, a report button, hiding and blocking, and center staff review reports. There are no private messages.
+
+NO PURCHASES: "Altın" (gold) is earned only by solving questions and cannot be bought. There are no ads and no tracking.
+
+CAMERA AND PHOTOS: used only by the optional "Fotoğraftan çöz" feature, which a center can turn on. It is off in the demo center, so no permission prompt appears.

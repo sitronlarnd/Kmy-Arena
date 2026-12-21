@@ -1,0 +1,79 @@
+# KMY Arena — KMYAI ile aynı sunucuda, ondan bağımsız çalışır.
+# Portlar yalnızca 127.0.0.1'e açılır; dışarıya Nginx (HTTPS) verir. Kurulum: sunucu/BENIOKU.md
+name: kmy-arena
+
+x-ortak: &ortak
+  restart: unless-stopped
+  init: true
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+x-derleme: &derleme
+  SUPABASE_URL: ${SUPABASE_URL:?sunucu/.env içinde SUPABASE_URL eksik}
+  SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:?sunucu/.env içinde SUPABASE_ANON_KEY eksik}
+  API_ADRESI: https://${ALAN_API}
+  PANEL_ADRESI: https://${ALAN_PANEL}
+  SITE_ADRESI: https://${ALAN_SITE}
+  UYGULAMA_ADRESI: https://${ALAN_UYGULAMA}
+  SIRKET_UNVANI: ${SIRKET_UNVANI:-KMYAI}
+  DESTEK_EPOSTA: ${DESTEK_EPOSTA:-destek@kmyai.cloud}
+
+x-saglik: &saglik
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 20s
+
+services:
+  api:
+    <<: *ortak
+    image: kmy-arena-api
+    container_name: kmy-arena-api
+    build: { context: .., dockerfile: sunucu/Dockerfile, target: api, labels: { proje: kmy-arena }, args: *derleme }
+    env_file: .env
+    environment: { API_ADRESI: "https://${ALAN_API}", SITE_ADRESI: "https://${ALAN_SITE}" }
+    ports: ["127.0.0.1:${PORT_API:-3111}:3000"]
+    mem_limit: 768m
+    cpus: 1.5
+    healthcheck: { <<: *saglik, test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/saglik').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"] }
+
+  panel:
+    <<: *ortak
+    image: kmy-arena-panel
+    container_name: kmy-arena-panel
+    build: { context: .., dockerfile: sunucu/Dockerfile, target: panel, labels: { proje: kmy-arena }, args: *derleme }
+    env_file: .env
+    ports: ["127.0.0.1:${PORT_PANEL:-3112}:3000"]
+    mem_limit: 768m
+    cpus: 1
+    healthcheck: { <<: *saglik, test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/giris').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"] }
+
+  site:
+    <<: *ortak
+    image: kmy-arena-site
+    container_name: kmy-arena-site
+    build: { context: .., dockerfile: sunucu/Dockerfile, target: site, labels: { proje: kmy-arena }, args: *derleme }
+    ports: ["127.0.0.1:${PORT_SITE:-3113}:3000"]
+    mem_limit: 384m
+    cpus: 0.5
+    healthcheck: { <<: *saglik, test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"] }
+
+  uygulama:
+    <<: *ortak
+    image: kmy-arena-uygulama
+    container_name: kmy-arena-uygulama
+    build: { context: .., dockerfile: sunucu/Dockerfile, target: uygulama, labels: { proje: kmy-arena }, args: *derleme }
+    ports: ["127.0.0.1:${PORT_UYGULAMA:-3114}:3000"]
+    mem_limit: 64m
+    cpus: 0.25
+    healthcheck: { <<: *saglik, test: ["CMD", "wget", "-qO/dev/null", "http://127.0.0.1:3000/"] }
+
+  zamanlayici:
+    <<: *ortak
+    image: kmy-arena-zamanlayici
+    container_name: kmy-arena-zamanlayici
+    build: { context: .., dockerfile: sunucu/Dockerfile, target: zamanlayici, labels: { proje: kmy-arena } }
+    environment: { API_IC: "http://api:3000", CRON_SECRET: "${CRON_SECRET:?sunucu/.env içinde CRON_SECRET eksik}" }
+    depends_on: { api: { condition: service_healthy } }
+    mem_limit: 96m
+    cpus: 0.1

@@ -191,6 +191,9 @@ export async function asenkronOlustur(k: Kullanici, takmaAd: string, dersKodu?: 
     .ilike("takma_ad", takmaAd.trim())
     .maybeSingle();
   if (!rakip || rakip.id === k.id) throw new IstemciHatasi("duello.rakipYok", 404);
+  // Engellendiğini belli etmeden: rakip bulunamadı denir.
+  const { count } = await servisIstemcisi().from("kullanici_engel").select("*", { count: "exact", head: true }).eq("engelleyen_id", rakip.id).eq("engellenen_id", k.id);
+  if (count) throw new IstemciHatasi("duello.rakipYok", 404);
   const ders = await dersSec(k, dersKodu);
   const rakipDersleri = await izinliDersler({ ...k, id: rakip.id as string });
   if (!rakipDersleri.has(ders.id)) throw new IstemciHatasi("duello.rakipKapsamDisi", 409);

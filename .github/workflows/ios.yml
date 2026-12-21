@@ -1,0 +1,86 @@
+# KMY Arena iOS uygulamasını Mac'siz derler ve TestFlight'a yükler.
+# Çalıştırma: GitHub → Actions → "iOS TestFlight" → Run workflow.
+# Gerekli gizli değerler (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8  → KMYAI uygulamasındakilerin aynısı
+#   SUPABASE_URL, SUPABASE_ANON_KEY                       → uygulamanın bağlanacağı Supabase (anon anahtar herkese açıktır)
+# Adımlar docs/MAGAZA.md içinde.
+name: iOS TestFlight
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: "Sürüm (boş = app.json)"
+        required: false
+        default: ""
+
+concurrency: { group: ios, cancel-in-progress: false }
+
+jobs:
+  derle:
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_API_URL: ${{ vars.API_ADRESI || 'https://arena-api.kmyai.cloud' }}
+      EXPO_PUBLIC_PANEL_URL: ${{ vars.PANEL_ADRESI || 'https://arena-panel.kmyai.cloud' }}
+      EXPO_PUBLIC_SITE_URL: ${{ vars.SITE_ADRESI || 'https://arena.kmyai.cloud' }}
+    steps:
+      - name: Gizli değerler tamam mı, sunucu açık mı
+        env: { A: "${{ secrets.APPLE_TEAM_ID }}", B: "${{ secrets.ASC_KEY_ID }}", C: "${{ secrets.ASC_ISSUER_ID }}", D: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          for v in A B C D EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_ANON_KEY; do [ -n "${!v}" ] || { echo "::error::Eksik gizli değer ($v). ios.yml'nin başındaki listeye bak."; exit 1; }; done
+          curl -fsS --max-time 20 "$EXPO_PUBLIC_API_URL/api/saglik" > /dev/null || { echo "::error::$EXPO_PUBLIC_API_URL yanıt vermiyor. Önce sunucu kurulumu (sunucu/BENIOKU.md)."; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - name: Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app | grep -vi beta | sort -V | tail -1)
+          sudo xcode-select -s "$X" && xcodebuild -version
+      - run: pnpm install --frozen-lockfile
+      - name: iOS projesini üret
+        working-directory: apps/mobile
+        env: { SURUM: "${{ inputs.surum }}" }
+        run: |
+          npx expo prebuild -p ios --no-install --clean
+          P=ios/KMYArena/Info.plist
+          [ -z "$SURUM" ] || /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $SURUM" $P
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" $P
+      - name: CocoaPods
+        working-directory: apps/mobile/ios
+        run: pod install
+      - name: App Store Connect anahtarı
+        env: { ASC_KEY_P8: "${{ secrets.ASC_KEY_P8 }}", ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}" }
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          printf '%s\n' "$ASC_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
+      - name: Arşivle (imzayı yükleme adımında Apple'ın bulut imzası atar)
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace KMYArena.xcworkspace -scheme KMYArena -configuration Release \
+            -destination "generic/platform=iOS" -archivePath "$RUNNER_TEMP/Arena.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="${{ secrets.APPLE_TEAM_ID }}" archive | tail -60
+          test -d "$RUNNER_TEMP/Arena.xcarchive"
+      - name: TestFlight'a yükle
+        env: { TEAM: "${{ secrets.APPLE_TEAM_ID }}", KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}" }
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Arena.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/cikti" -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${KID}.p8 \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"

@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata = {
   title: "KMY Arena — Dershaneler için oyunlaştırılmış soru platformu",
-  description: "Yapay zekânın öğrencinin seviyesine göre ürettiği özgün sorular, düellolar ve klan savaşlarıyla öğrencileriniz her gün soru çözsün. 30 gün ücretsiz pilot.",
+  description: "Seviyeye göre sorular, düellolar ve klan savaşlarıyla öğrencileriniz her gün soru çözsün; siz kimin nerede takıldığını görün. 30 gün ücretsiz pilot.",
 };
 
 export default function KokDuzen({ children }: { children: ReactNode }) {

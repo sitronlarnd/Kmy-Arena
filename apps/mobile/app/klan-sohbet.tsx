@@ -1,14 +1,15 @@
 import { hazirMesaj, KLAN_HAZIR_MESAJLAR, type Sik } from "@kmy/shared";
-import { Flag, Send } from "lucide-react-native";
+import { Send } from "lucide-react-native";
 import { t, type MetinAnahtari } from "@kmy/shared/i18n";
 import { Stack } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 import { Cip, Dugme, Metin } from "@/bilesenler/ui";
 import { Geri } from "@/bilesenler/Ekran";
+import { SikayetEngelle } from "@/bilesenler/SikayetEngelle";
 import { MatematikMetni } from "@/bilesenler/MatematikMetni";
 import { api, ApiHatasi } from "@/lib/api";
 import { useOturum } from "@/lib/oturum";
@@ -104,9 +105,8 @@ export default function KlanSohbet() {
                 </LinearGradient>
               </Animated.View>
               {!m.benim && (
-                <Pressable onPress={() => void sikayet(m.id)} accessibilityRole="button" hitSlop={10} style={{ paddingVertical: 4, marginLeft: 4 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}><Flag size={11} color={tema.soluk} /><Metin tur="kucuk" soluk stil={{ fontSize: 11 }}>{t("klan.sikayet")}</Metin></View>
-                </Pressable>
+                <SikayetEngelle tur="klan_mesaj" id={m.id} sikayet={() => void sikayet(m.id)} hata={setHata}
+                  engellendi={() => { sonId.current = 0; setMesajlar([]); setBilgi(t("engel.edildi")); void yenile(); }} />
               )}
             </View>
           ),

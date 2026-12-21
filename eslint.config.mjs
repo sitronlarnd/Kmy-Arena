@@ -31,4 +31,10 @@ export default tseslint.config(
     },
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
+  {
+    // Node betikleri (zamanlayıcı, ekran görüntüsü üretimi); document tarayıcıda çalışan parçalarda geçer.
+    files: ["**/*.mjs"],
+    languageOptions: { globals: { process: "readonly", console: "readonly", fetch: "readonly", URL: "readonly", AbortSignal: "readonly", setTimeout: "readonly", document: "readonly" } },
+    rules: { "no-console": "off" },
+  },
 );

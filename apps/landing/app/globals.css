@@ -8,7 +8,7 @@ h1, h2, h3 { font-weight: 900; letter-spacing: -0.02em; margin: 0; }
 .kap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 .ust { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(14px); background: #0b0c1acc; border-bottom: 1px solid #ffffff10; }
 .ust .kap { display: flex; align-items: center; gap: 24px; height: 68px; }
-.logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; white-space: nowrap; }
 .logo i { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-style: normal; background: linear-gradient(135deg, var(--v1), var(--v2)); box-shadow: 0 6px 20px #8b5cf680; }
 .ust nav { display: flex; gap: 22px; margin-left: auto; color: var(--soluk); font-weight: 700; }
 .ust nav a:hover { color: #fff; }
@@ -17,7 +17,7 @@ h1, h2, h3 { font-weight: 900; letter-spacing: -0.02em; margin: 0; }
 .dugme.ana { background: linear-gradient(135deg, var(--v1), var(--v2)); color: #fff; box-shadow: 0 10px 30px #7c5cfa66; }
 .dugme.altin { background: linear-gradient(135deg, #ffd861, #ff9f1c); color: #3a2400; box-shadow: 0 10px 30px #ff9f1c55; }
 .dugme.cizgi { background: transparent; color: #fff; border: 2px solid #ffffff33; }
-.dugme.kucuk { padding: 10px 18px; font-size: 14px; }
+.dugme.kucuk { padding: 10px 18px; font-size: 14px; white-space: nowrap; }
 .hero { position: relative; padding: 90px 0 70px; overflow: hidden; }
 .hero::before { content: ""; position: absolute; inset: -40% -20% auto; height: 900px; background: radial-gradient(closest-side, #7c5cfa55, transparent 70%), radial-gradient(closest-side at 80% 30%, #5b7cff40, transparent 70%); pointer-events: none; }
 .hero .kap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; position: relative; }
@@ -98,6 +98,7 @@ footer .kap { display: flex; justify-content: space-between; flex-wrap: wrap; ga
   .hero .kap, .iki, .form-kutu { grid-template-columns: 1fr; }
   .yuzen { display: none; }
   .ust nav { display: none; }
+  .ust .kap { justify-content: space-between; gap: 12px; }
   .form { grid-template-columns: 1fr; }
 }
 .logo img { border-radius: 11px; box-shadow: 0 6px 20px #8b5cf680; }

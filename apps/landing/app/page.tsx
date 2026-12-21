@@ -1,22 +1,22 @@
-import { Bot, Crown, Flame, Lock, RotateCcw, Shield, Sparkles, Swords, Trophy } from "lucide-react";
+import { Crown, Flame, Lightbulb, Lock, RotateCcw, Shield, Sparkles, Swords, Trophy } from "lucide-react";
 import { TeklifFormu } from "./TeklifFormu";
 
 const OZELLIKLER = [
-  { ikon: Sparkles, renk: "#8b5cf6", baslik: "Seviyeye göre özgün sorular", metin: "Yapay zekâ MEB/ÖSYM kazanımlarına uygun soruyu üretir, ikinci bir model bağımsız çözerek doğrular. Her öğrenci kendi seviyesinde, kimse aynı soruyu iki kez görmez." },
+  { ikon: Sparkles, renk: "#8b5cf6", baslik: "Seviyeye göre soru", metin: "539 MEB/ÖSYM kazanımının her biri için hazır soru var. Zorluk, öğrencinin son cevaplarına göre her soruda yeniden ayarlanır; ne sıkacak kadar kolay ne bıraktıracak kadar zor." },
   { ikon: Swords, renk: "#ff6a3d", baslik: "Düello ve Canlı Soru Saati", metin: "Sınıf arkadaşıyla gerçek zamanlı 5 soruluk düello, her akşam dershane çapında canlı yarışma. Rekabet soru çözdürür." },
   { ikon: Shield, renk: "#3fa9f5", baslik: "Klanlar ve boss savaşları", metin: "Öğrenciler klan kurar; klanın gücü yalnızca çözülen sorulardan gelir. Haftalık boss, klanın en zayıf konusundan çıkar." },
   { ikon: RotateCcw, renk: "#ff7ab6", baslik: "Hata defteri ve aralıklı tekrar", metin: "Yanlış yapılan her soru 1-3-7-21 gün aralıklarla geri gelir; konu kalıcı olana kadar." },
-  { ikon: Bot, renk: "#2ee08a", baslik: "Sokratik asistan ve fotoğraftan çöz", metin: "Cevabı söylemeyen, sorularla düşündüren yapay zekâ asistanı. Takıldığı sorunun fotoğrafını çeken öğrenci benzerlerini çözerek öğrenir." },
+  { ikon: Lightbulb, renk: "#2ee08a", baslik: "İpucu ve adım adım çözüm", metin: "Takılan öğrenci cevabı değil, sıradaki adımı görür. Yanlış cevapta hangi hatayı yaptığı yazar, ardından çözüm adım adım açılır." },
   { ikon: Crown, renk: "#ffc53d", baslik: "Karakter, lig, rozet", metin: "Seviye atlayan karakterler, haftalık lig, 40+ rozet ve kozmetik mağaza. Satın alınabilen tek şey görünüm; avantaj yok." },
 ];
 
 const SSS = [
-  ["Sorular nereden geliyor, doğru mu?", "Sorular kazanım bazında yapay zekâ ile üretilir; ikinci bir model cevap anahtarını görmeden soruyu çözer, sonuç eşleşmezse soru öğrenciye hiç gösterilmez. Sayısal kontrol ve öğrenci hata bildirimleri de ayrıca işler; öğretmen onayıyla hatalı soru anında kaldırılır."],
-  ["Öğrencilerin kişisel verileri güvende mi?", "Her dershanenin verisi veritabanı seviyesinde birbirinden ayrıdır. Yapay zekâ sağlayıcısına hiçbir kişisel veri gönderilmez. Öğrenciler birbirini yalnızca takma adla görür; özel mesaj yoktur. 18 yaş altı için veli onayı alınır."],
+  ["Sorular nereden geliyor, doğru mu?", "Her kazanım için hazırlanmış soru kalıplarından ve soru bankasından. Sayısal sorularda cevabı ve çeldiricileri program hesaplar, soru yayına girmeden kontrollerden geçer. Öğretmenleriniz de soru ekleyebilir. Hata bildirilen soru öğretmen onayıyla kaldırılır."],
+  ["Öğrencilerin kişisel verileri güvende mi?", "Her dershanenin verisi veritabanı seviyesinde birbirinden ayrıdır. Reklam yoktur, veri satılmaz. Öğrenciler birbirini yalnızca takma adla görür; özel mesaj yoktur. 18 yaş altı için veli onayı alınır."],
   ["Öğretmenlerimize ek iş çıkar mı?", "Hayır. Sorular hazır gelir; öğretmen tek tıkla sınıfın en zayıf üç konusuna uyarlamalı ödev verebilir. Isı haritası hangi öğrencinin hangi kazanımda zorlandığını gösterir."],
   ["LGS ve YKS ayrı mı?", "Evet. Dershane LGS, YKS ya da ikisini birden alır; öğrenci yalnızca kendi paketinin derslerini ve kazanımlarını görür. YKS'de TYT, AYT (SAY/EA/SÖZ/DİL) ve YDT kapsanır."],
   ["Pilot nasıl işliyor?", "30 gün ücretsiz: tek şube, en fazla 50 öğrenci. Süre sonunda kullanım ve gelişim raporu verilir; devam etmezseniz hesap salt okunur olur, hiçbir şey otomatik ücretlendirilmez."],
-  ["Hangi cihazlarda çalışıyor?", "iOS, Android ve web. Öğretmen ve yönetici panelleri tarayıcıdan çalışır."],
+  ["Hangi cihazlarda çalışıyor?", "iPhone uygulaması ve web. Android telefonda ve bilgisayarda tarayıcıdan aynı şekilde açılır. Öğretmen ve yönetici panelleri de tarayıcıdan çalışır."],
 ];
 
 export default function Tanitim() {
@@ -25,7 +25,7 @@ export default function Tanitim() {
       <header className="ust">
         <div className="kap">
           <a href="#" className="logo"><img src="/logo.svg" alt="" width={36} height={36} />KMY Arena</a>
-          <nav aria-label="Bölümler"><a href="#ozellikler">Özellikler</a><a href="#ogretmen">Öğretmen ve yönetici</a><a href="#kvkk">Güvenlik</a><a href="#sss">SSS</a></nav>
+          <nav aria-label="Bölümler"><a href="#ozellikler">Özellikler</a><a href="#ogretmen">Öğretmen ve yönetici</a><a href="#kvkk">Güvenlik</a><a href="#sss">SSS</a><a href="/demo">Demo</a></nav>
           <a href="#pilot" className="dugme ana kucuk">30 gün ücretsiz dene</a>
         </div>
       </header>
@@ -36,12 +36,12 @@ export default function Tanitim() {
             <div>
               <span className="etiket"><b>●</b> LGS ve YKS dershaneleri için</span>
               <h1>Öğrencileriniz her gün soru çözsün. <em>Siz farkı ölçün.</em></h1>
-              <p className="alt">Yapay zekânın her öğrenciye seviyesine göre ürettiği özgün sorular; düellolar, klan savaşları ve karakter gelişimiyle soru çözmeyi bir alışkanlığa dönüştürün. Öğretmen ve yöneticiye ölçülebilir, kazanım bazlı rapor.</p>
+              <p className="alt">Öğrenci kendi seviyesinde soru çözer, arkadaşıyla düelloya girer, klanıyla boss yener. Siz de kimin hangi konuda takıldığını aynı gün görürsünüz.</p>
               <div className="eylem">
                 <a href="#pilot" className="dugme ana">30 gün ücretsiz pilot →</a>
-                <a href="#nasil" className="dugme cizgi">Nasıl çalışır?</a>
+                <a href="/demo" className="dugme cizgi">Canlı demoyu dene</a>
               </div>
-              <div className="guven"><span>Kurulum yok</span><span>KVKK uyumlu altyapı</span><span>iOS · Android · Web</span></div>
+              <div className="guven"><span>Kurulum yok</span><span>KVKK uyumlu altyapı</span><span>Telefon, tablet, bilgisayar</span></div>
             </div>
             <div style={{ position: "relative", justifySelf: "center" }}>
               <div className="telefon" aria-hidden>
@@ -64,10 +64,10 @@ export default function Tanitim() {
 
         <section className="blok" style={{ paddingTop: 30 }}>
           <div className="kap sayilar gorunur">
-            <div className="sayi"><strong>1,5 sn</strong><span>Soruya erişim süresi</span></div>
+            <div className="sayi"><strong>10.000+</strong><span>Hazır soru</span></div>
             <div className="sayi"><strong>539</strong><span>MEB/ÖSYM kazanımı</span></div>
-            <div className="sayi"><strong>2 model</strong><span>Her soru bağımsız doğrulanır</span></div>
-            <div className="sayi"><strong>0</strong><span>Tekrar eden soru</span></div>
+            <div className="sayi"><strong>27</strong><span>LGS, TYT, AYT ve YDT dersi</span></div>
+            <div className="sayi"><strong>30 gün</strong><span>Ücretsiz pilot</span></div>
           </div>
         </section>
 
@@ -110,7 +110,7 @@ export default function Tanitim() {
               <span className="ust-etiket">Yönetici paneli</span><h2 style={{ fontSize: 28 }}>Dershanenizin nabzı</h2>
               <ul className="liste-k">
                 <li>Günlük ve haftalık aktiflik, şube karşılaştırması</li><li>Erken uyarı: bırakma riski olan öğrenciler, rehberlik takibi</li>
-                <li>Öğretmen kullanım raporları</li><li>Veliye otomatik haftalık özet</li><li>Kendi logonuz ve renklerinizle</li>
+                <li>Kullanım ile deneme netini yan yana gösteren etki raporu</li><li>Veliye otomatik haftalık özet</li><li>Kendi logonuz ve renklerinizle</li>
               </ul>
             </div>
           </div>
@@ -123,7 +123,7 @@ export default function Tanitim() {
               <div>
                 <h2 style={{ fontSize: 28 }}>Çocukların verisi için tasarlandı</h2>
                 <ul className="liste-k" style={{ gridTemplateColumns: "1fr 1fr" }}>
-                  <li>Her dershane veritabanı seviyesinde izole</li><li>Yapay zekâya kişisel veri gitmez</li>
+                  <li>Her dershane veritabanı seviyesinde izole</li><li>Reklam yok, veri satışı yok</li>
                   <li>Öğrenciler yalnızca takma adla görünür, özel mesaj yok</li><li>18 yaş altı için veli onayı, uygulama içinden hesap silme</li>
                   <li>Küfür, kişisel bilgi ve zorbalık filtresi, şikâyet sistemi</li><li>Destek gerektiren ifadelerde rehber öğretmene uyarı</li>
                 </ul>
@@ -141,6 +141,7 @@ export default function Tanitim() {
         </section>
 
         <section className="blok" id="pilot">
+          <span id="teklif" />
           <div className="kap">
             <div className="form-kutu gorunur">
               <div>
@@ -157,7 +158,7 @@ export default function Tanitim() {
       </main>
 
       <footer>
-        <div className="kap"><span>© {new Date().getFullYear()} KMY Arena · KMYAI altyapısıyla</span><span><a href="/gizlilik">Gizlilik ve KVKK</a> · <a href="/kosullar">Kullanım koşulları</a> · <a href="/hesap-silme">Hesap silme</a> · <a href="#pilot">İletişim</a></span></div>
+        <div className="kap"><span>© {new Date().getFullYear()} KMY Arena · KMYAI altyapısıyla</span><span><a href="/gizlilik">Gizlilik ve KVKK</a> · <a href="/kosullar">Kullanım koşulları</a> · <a href="/hesap-silme">Hesap silme</a> · <a href="/destek">Destek</a></span></div>
       </footer>
     </>
   );

@@ -34,8 +34,8 @@ export default function ToplulukAkisi() {
           {FILTRELER.map((f) => <Cip key={f} baslik={t(`topluluk.filtre_${f}` as MetinAnahtari)} secili={filtre === f} onPress={() => setFiltre(f)} />)}
         </ScrollView>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-          <Cip baslik={t("topluluk.filtre_hepsi")} secili={dersId === null} onPress={() => setDersId(null)} renk={OYUN.elmas} />
-          {dersler.map((d) => <Cip key={d.id} baslik={d.ad} secili={dersId === d.id} onPress={() => setDersId(d.id)} renk={OYUN.elmas} />)}
+          <Cip baslik={t("topluluk.filtre_hepsi")} secili={dersId === null} onPress={() => setDersId(null)} renk={tema.elmasMetin} />
+          {dersler.map((d) => <Cip key={d.id} baslik={d.ad} secili={dersId === d.id} onPress={() => setDersId(d.id)} renk={tema.elmasMetin} />)}
         </ScrollView>
         {q.isLoading && <ActivityIndicator color={tema.vurguMetin} size="large" style={{ marginTop: 40 }} />}
         {q.isSuccess && q.data.length === 0 && (
@@ -44,7 +44,7 @@ export default function ToplulukAkisi() {
         {(q.data ?? []).map((s, i) => (
           <Kart key={s.id} sira={Math.min(i, 8)} vurgu={s.durum === "cozuldu" ? tema.dogru : s.benim ? tema.vurgu : undefined} onPress={() => router.push(`/topluluk/${s.id}`)}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Etiket metin={s.ders} renk={OYUN.elmas} />
+              <Etiket metin={s.ders} renk={tema.elmasMetin} />
               <Metin tur="kucuk" soluk stil={{ marginLeft: "auto" }}>{ne_zaman(s.olusturma)}</Metin>
             </View>
             <Metin numberOfLines={3}>{s.metin}</Metin>

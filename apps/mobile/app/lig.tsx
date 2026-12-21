@@ -86,8 +86,8 @@ export default function Lig() {
       </ScrollView>
       {kapsam !== "lig" && (
         <View style={{ flexDirection: "row", gap: 8 }}>
-          <Cip baslik={t("oyun.buHafta")} secili={donem === "hafta"} onPress={() => setDonem("hafta")} renk={OYUN.elmas} />
-          <Cip baslik={t("oyun.tumZamanlar")} secili={donem === "tum"} onPress={() => setDonem("tum")} renk={OYUN.elmas} />
+          <Cip baslik={t("oyun.buHafta")} secili={donem === "hafta"} onPress={() => setDonem("hafta")} renk={tema.elmasMetin} />
+          <Cip baslik={t("oyun.tumZamanlar")} secili={donem === "tum"} onPress={() => setDonem("tum")} renk={tema.elmasMetin} />
         </View>
       )}
 

@@ -26,6 +26,26 @@ function Satir({ ikon, baslik, aciklama, deger, degis }: { ikon: LucideIcon; bas
   );
 }
 
+/** Engellenen öğrenciler; liste boşken hiç görünmez. */
+function Engellediklerim() {
+  const [liste, setListe] = useState<{ id: string; takma_ad: string }[]>([]);
+  useEffect(() => { void supabase.rpc("engellediklerim").then(({ data }) => setListe((data ?? []) as typeof liste)); }, []);
+  if (!liste.length) return null;
+  return (
+    <Kart>
+      <Metin tur="altbaslik">{t("engel.baslik")}</Metin>
+      <Metin tur="kucuk" soluk>{t("engel.aciklama")}</Metin>
+      {liste.map((k) => (
+        <View key={k.id} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <Metin>{k.takma_ad}</Metin>
+          <Dugme kucuk genis={false} tur="ikincil" baslik={t("engel.kaldir")}
+            onPress={() => void supabase.rpc("engeli_kaldir", { p_kullanici: k.id }).then(({ error }) => { if (!error) setListe((l) => l.filter((x) => x.id !== k.id)); })} />
+        </View>
+      ))}
+    </Kart>
+  );
+}
+
 /** Profil ve veli ekranlarının ortak alt bölümü: bildirim tercihleri, çıkış, hesap silme. */
 export function HesapAyarlari() {
   const tema = useTema();
@@ -86,6 +106,7 @@ export function HesapAyarlari() {
         )}
         {sifreMesaj && <Metin tur="kucuk" soluk>{sifreMesaj}</Metin>}
       </Kart>
+      {profil?.tur === "ogrenci" && <Engellediklerim />}
       <Dugme tur="hayalet" ikon={LogOut} baslik={t("giris.cikisYap")} onPress={() => void bildirimKaydiniSil().then(() => supabase.auth.signOut())} />
       <Kart vurgu={tema.yanlis}>
         <Metin tur="kucuk" soluk>{t("profil.silmeAciklama")}</Metin>

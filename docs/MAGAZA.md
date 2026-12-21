@@ -1,66 +1,72 @@
-# Mağaza hazırlığı (App Store / Google Play)
+# App Store'a yükleme
 
-## Kimlik
-- Uygulama adı: **KMY Arena**
-- Alt başlık (iOS, 30 kr): **Oyunlaştırılmış LGS ve YKS soruları**
-- Paket kimliği: `cloud.kmyai.arena`
-- Kategori: Eğitim (ikincil: Oyun › Bilgi yarışması yok — yalnız Eğitim)
-- Yaş sınırı: 9+ (iOS), "Herkes" / 10+ (Play). Uygulama içi satın alma yok, reklam yok.
-- Hesap: yalnızca dershanenin verdiği davet koduyla açılır → **inceleme hesabı zorunlu** (aşağıda).
+Mac gerekmez. Uygulama GitHub Actions'ta derlenir, TestFlight'a gider; mağaza sayfasını ikinci bir iş doldurur. KMYAI uygulamasında kullandığın Apple hesabı ve API anahtarı burada da geçerlidir.
 
-## Kısa açıklama (Play, 80 kr)
-Dershanenin öğrencilerine seviyesine göre özgün sorular, düello ve klan savaşları.
+| Ne | Nerede |
+|---|---|
+| Uygulama kimliği | `cloud.kmyai.arena` |
+| Ad, alt başlık, açıklama, anahtar kelimeler | `apps/mobile/magaza/metin/tr/` |
+| Ekran görüntüleri (6,9" iPhone, 1320×2868, 8 adet) | `apps/mobile/magaza/ekran/tr/` |
+| İnceleme notu ve deneme hesabı | `apps/mobile/magaza/metin/review_information/` |
+| Derleme → TestFlight | `.github/workflows/ios.yml` |
+| Mağaza sayfası → App Store Connect | `.github/workflows/ios-magaza.yml` |
 
-## Tam açıklama
-KMY Arena, dershanenizin öğrencileri için soru çözmeyi her gün geri dönülen bir oyuna dönüştürür.
+## Adımlar
 
-• Seviyene göre özgün sorular: Her soru MEB ve ÖSYM kazanımlarına göre yapay zekâyla üretilir ve ikinci bir modelle bağımsız olarak doğrulanır. Zorluk anlık ayarlanır.
-• Düello: Sınıf arkadaşınla gerçek zamanlı 5 soruluk düello. Her akşam Canlı Soru Saati.
-• Klanlar: Klanını kur, haftalık boss'u birlikte yen, klan savaşında bölgeleri fethet. Klanın gücü yalnızca çözdüğünüz sorulardan gelir.
-• Hata defteri: Yanlış yaptığın sorular aralıklı tekrarla geri gelir, konu kalıcı olana kadar.
-• Sokratik asistan: Cevabı söylemeden, sorularla düşündüren yardımcı.
-• Fotoğraftan çöz: Takıldığın sorunun fotoğrafını çek, çözümünü ve benzer soruları gör. Fotoğrafın saklanmaz.
-• Karakter, lig ve rozetler: Seviye atla, haftalık ligde yüksel, 40'tan fazla rozet topla.
+**1. Önce sunucu.** Uygulama `arena-api.kmyai.cloud` adresine bağlanır; `sunucu/BENIOKU.md` tamamlanmış olmalı. Apple'ın inceleyeceği örnek dershane de yüklü olmalı: GitHub → Actions → **Supabase'e yükle** → `yayin_dosya` = `04_ornek_dershane.sql`.
 
-Güvenli: Öğrenciler birbirini yalnızca takma adla görür, özel mesaj yoktur; küfür ve kişisel bilgi filtresi, şikâyet sistemi ve rehber öğretmen bildirimi vardır. 18 yaş altı için veli onayı alınır. Hesabını uygulama içinden silebilirsin.
+**2. Uygulama kaydı (bir kez, elle).**
+- developer.apple.com → Identifiers → **+** → App IDs → Bundle ID `cloud.kmyai.arena`. Push Notifications şimdilik gerekmez.
+- App Store Connect → Apps → **+** → New App: iOS, ad `KMY Arena: LGS ve YKS Soruları`, dil Turkish, Bundle ID `cloud.kmyai.arena`, SKU `kmy-arena`.
 
-KMY Arena dershanelere lisansla sunulur; giriş için dershanenden aldığın davet kodu gerekir.
+**3. Gizli değerler.** GitHub → Kmy-Arena → Settings → Secrets and variables → Actions:
 
-## Anahtar kelimeler (iOS, 100 kr)
-lgs,yks,tyt,ayt,soru bankası,deneme,dershane,test çöz,matematik,fen,düello,klan
+| Ad | Değer |
+|---|---|
+| `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` | `ai-sohbet` deposundakilerin aynısı |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
+| `INCELEME_SIFRE` | Örnek dershanenin şifresi |
+| `INCELEME_AD`, `INCELEME_SOYAD`, `INCELEME_EPOSTA`, `INCELEME_TELEFON` | Apple'ın sana ulaşacağı kişi (telefon `+90…` biçiminde) |
 
-## Ekran görüntüleri (6,7" iPhone 1290×2796, 6,5" 1242×2688, Android 1080×1920; her biri üst metinle)
-1. Soru ekranı, doğru cevap + XP — "Seviyene göre özgün sorular"
-2. Düello ekranı (iki oyuncu, skor) — "Arkadaşınla gerçek zamanlı düello"
-3. Klan sekmesi (amblem, boss, savaş haritası) — "Klanınla boss'u yen"
-4. Harita / ilerleme yolu — "Her kazanımda ustalaş"
-5. Hata defteri — "Yanlışların kalıcı öğrenmeye dönüşsün"
-6. Asistan sohbeti — "Cevabı değil, yolu öğreten asistan"
-7. Karakter ve rozetler — "Karakterini geliştir"
-8. Lig podyumu — "Haftalık ligde yüksel"
+**4. Derle.** Actions → **iOS TestFlight** → Run workflow. TestFlight'a düşünce telefonunda aç, `ogrenci@kuzeyfener.demo` ile giriş yapıp birkaç soru çöz.
 
-Üretim: `npx expo export --platform web` + Playwright betikleri (`/tmp/ekran.py` mantığı) ya da gerçek cihazda inceleme öğrencisiyle (`ogrenci@inceleme.kmyarena.app`). Gerçek öğrenci verisi **kullanılmaz**.
+**5. Mağaza sayfasını doldur.** Actions → **iOS mağaza sayfası** → sürüm `1.0.0`, "İncelemeye de gönder" kapalı.
 
-## İnceleme notları (App Review / Play)
-- Hesaplar (App Store Connect → App Review Information ve Play Console → App access bölümüne yazılır; şifre repoda değil, proje sahibinde):
-  - Öğrenci (LGS): `ogrenci@inceleme.kmyarena.app`
-  - Öğrenci (YKS): `yks@inceleme.kmyarena.app`
-  - Veli: `veli@inceleme.kmyarena.app`
-- Hesap oluşturma dershane davet koduyla yapılır (B2B); inceleme kodu `KMYARENA`.
-- Hesap silme: Profil → Hesabımı sil (Apple 5.1.1(v)).
-- Kamera/galeri izni yalnızca "Fotoğraftan çöz" ve topluluk görseli için; fotoğraf saklanmaz.
-- Kullanıcı içeriği (topluluk, klan sohbeti): filtre, şikâyet, gizleme ve engelleme mevcut (Apple 1.2).
-- Uygulama içi satın alma yoktur; Altın yalnızca soru çözerek kazanılır, gerçek parayla alınamaz.
+**6. App Store Connect'te elle kalanlar.**
+- **App Privacy:** Privacy Policy `https://arena.kmyai.cloud/gizlilik`. Toplanan veriler, hepsi "App Functionality", kimliğe bağlı, izleme yok: Name, Email Address, User ID, Other User Content (topluluk ve klan sohbeti), Product Interaction (çözülen sorular).
+- **Age Rating:** Formda "User-Generated Content" ve "Messaging and Chat" için **evet**; şiddet, kumar, reklam için **hayır**. Kids Category seçme.
+- **Pricing:** Free. **Availability:** Türkiye.
+- **EU DSA** sorusu çıkarsa, yalnızca Türkiye'de yayınlıyorsan AB ülkelerini kapalı bırak.
 
-## Gizlilik etiketleri
-- Toplanan: Ad (takma ad), e-posta, kullanım verisi (cevaplar), kullanıcı içeriği (topluluk/sohbet). Kimliğe bağlı, izleme için **kullanılmaz**.
-- Toplanmayan: konum, kişiler, reklam kimliği, sağlık, finans.
-- Gizlilik politikası URL'si: `<site>/gizlilik`; hesap silme URL'si (Google Play zorunlu): `<site>/hesap-silme`.
+**7. Gönder.** Derlenen sürümü 1.0.0 sayfasında seç ve **Add for Review** de.
 
-## Yayın öncesi kontrol listesi
-- [ ] `eas init`, EAS ortam değişkenleri, ikon (1024×1024) ve açılış ekranı
-- [x] KMYAI anahtarı canlıda; soru üretimi (mimo-v2.6-flash + gpt-6-luna) ve asistan uçtan uca test edildi
-- [ ] Fotoğraftan çöz gerçek cihazda test
-- [x] Gizlilik politikası, kullanım koşulları ve hesap silme sayfaları (`/gizlilik`, `/kosullar`, `/hesap-silme`) — avukat kontrolü önerilir
-- [ ] Resend alan adı doğrulaması (`EPOSTA_GONDEREN`)
-- [x] Demo veri kaldırıldı, yalnızca inceleme dershanesi var
+## Apple neye bakar
+
+| Kural | Durum |
+|---|---|
+| 2.1 Çalışan deneme hesabı | Örnek dershanede öğrenci ve veli hesabı var; veli `veli@kuzeyfener.demo` |
+| 1.2 Kullanıcı içeriği | Kelime ve kişisel bilgi filtresi, şikâyet, **engelleme**, personel incelemesi, koşullarda uygunsuz içerik maddesi |
+| 5.1.1(v) Hesap silme | Profil → Hesabımı sil |
+| 3.1.1 Satın alma | Yok. Altın yalnızca soru çözerek kazanılır; uygulamada fiyat ya da satış bağlantısı yoktur |
+| 5.1.2 İzleme | Yok, reklam yok |
+| 3.2 Kurumsal uygulama | Risk: Apple "yalnızca belirli kurumlara" derse, yanıt: lisans birden çok dershaneye açık, herkes sitedeki formdan başvurabilir |
+
+Örnek dershanenin verisi bugünün tarihine göre kurulur. İnceleme uzarsa `04_ornek_dershane.sql` yeniden çalıştırılır; hesaplar ve şifre değişmez.
+
+## Bilinen eksikler
+
+- **Anlık bildirim ilk sürümde kapalı.** Açmak için Expo hesabında proje (`eas init`), Apple Push anahtarı ve derlemede push izni gerekir. Uygulama bildirimsiz tam çalışır.
+- **iPad:** iPhone uygulaması olarak açılır, ayrı iPad ekranı yoktur (`supportsTablet: false`).
+- Derleme işi ilk kez senin gizli değerlerinle çalışacak; burada Mac olmadığı için yalnızca iOS projesinin üretilmesi denendi.
+
+## Ekran görüntülerini yenileme
+
+Yerel yığın, örnek dershane ve web derlemesi açıkken:
+
+```bash
+node apps/mobile/magaza/ekran-uret.mjs
+```
+
+## Google Play
+
+`apps/mobile/eas.json` içindeki `magaza` profili Android paketi (`.aab`) üretir; Expo hesabı gerekir. Metinler aynıdır, kısa açıklama (80 karakter): "LGS ve YKS soruları, düello ve klan savaşları. Dershane davet koduyla girilir."

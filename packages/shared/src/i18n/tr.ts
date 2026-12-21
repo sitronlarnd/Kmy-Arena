@@ -337,6 +337,14 @@ export const tr = {
     uygunsuz: "Bu fotoğraf kullanılamaz: yüz, kişisel bilgi ya da uygunsuz içerik var.",
     soruDegil: "Fotoğrafta bir soru bulamadık.",
   },
+  engel: {
+    engelle: "Engelle",
+    onay: "Engellemek için tekrar dokun",
+    edildi: "Engellendi. Yazdıklarını artık görmeyeceksin. Profilinden geri alabilirsin.",
+    baslik: "Engellediklerin",
+    aciklama: "Bu kişilerin mesajlarını, sorularını ve cevaplarını görmezsin. Onlara haber verilmez.",
+    kaldir: "Engeli kaldır",
+  },
   topluluk: {
     baslik: "Topluluk",
     aciklama: "Dershanendeki arkadaşlarına sor, onlara yardım et. İlk kabul edilen doğru cevap 50 XP + 20 Altın kazanır.",

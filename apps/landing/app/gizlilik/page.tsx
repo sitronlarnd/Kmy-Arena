@@ -4,7 +4,7 @@ export const metadata = { title: "Gizlilik ve KVKK Aydınlatma Metni — KMY Are
 
 export default function Gizlilik() {
   return (
-    <Belge baslik="Gizlilik Politikası ve KVKK Aydınlatma Metni" guncelleme="14 Kasım 2026">
+    <Belge baslik="Gizlilik Politikası ve KVKK Aydınlatma Metni" guncelleme="21 Aralık 2026">
       <h2>1. Kim sorumlu?</h2>
       <p>KMY Arena, dershanelere lisansla sunulan bir eğitim platformudur. Öğrenci, veli ve öğretmen verileri bakımından <b>veri sorumlusu</b> öğrencinin kayıtlı olduğu dershanedir; {ILETISIM.unvan} (“KMY Arena”) dershane adına ve talimatıyla veriyi işleyen <b>veri işleyen</b>dir. Tanıtım sitesindeki teklif formunda paylaşılan bilgiler bakımından veri sorumlusu {ILETISIM.unvan}’dır.</p>
 
@@ -21,7 +21,7 @@ export default function Gizlilik() {
       <p>Verileri; eğitim hizmetinin sunulması, öğrencinin seviyesine uygun soru seçilmesi, öğretmen ve dershaneye gelişim raporu verilmesi, güvenliğin ve kötüye kullanımın önlenmesi amaçlarıyla, KVKK m.5/2 (c) sözleşmenin ifası, (ç) hukuki yükümlülük ve (f) meşru menfaat sebeplerine; 18 yaş altı kullanıcılarda sosyal özellikler için veli açık rızasına dayanarak işleriz.</p>
 
       <h2>4. Yapay zekâ</h2>
-      <p>Sorular, ipuçları ve asistan yanıtları yapay zekâ modelleriyle üretilir. Yapay zekâ sağlayıcısına <b>kimliğinizi belirleyen hiçbir bilgi gönderilmez</b>: ad, takma ad ve e-posta giden içerikte bulunursa istek otomatik engellenir; serbest metinlerden e-posta, telefon, kimlik numarası ve bağlantılar silinir.</p>
+      <p>Sorular ve ipuçları yapay zekâ servisi kullanılmadan sunulur. Yapay zekâ asistanı ve fotoğraftan çöz varsayılan olarak <b>kapalıdır</b>; dershaneniz açarsa ekranda belirtilir. Açık olduğunda yapay zekâ sağlayıcısına <b>kimliğinizi belirleyen hiçbir bilgi gönderilmez</b>: ad, takma ad ve e-posta giden içerikte bulunursa istek otomatik engellenir; serbest metinlerden e-posta, telefon, kimlik numarası ve bağlantılar silinir.</p>
       <p><b>Fotoğraftan çöz:</b> çektiğiniz fotoğraf yalnızca o anki işlem için kullanılır ve <b>saklanmaz</b>. Yüz, kimlik bilgisi veya uygunsuz içerik görülen fotoğraf işlenmeden reddedilir.</p>
 
       <h2>5. Kimler görebilir?</h2>
@@ -33,7 +33,7 @@ export default function Gizlilik() {
       </ul>
 
       <h2>6. Yurt dışına aktarım</h2>
-      <p>Veriler, altyapı hizmet sağlayıcılarımızın (Supabase — veritabanı, Vercel — sunucu) Avrupa Birliği’ndeki (Frankfurt) veri merkezlerinde saklanır. Bu aktarım KVKK m.9’a uygun mekanizmalarla yapılır.</p>
+      <p>Veriler, altyapı hizmet sağlayıcılarımızın Avrupa Birliği’ndeki veri merkezlerinde saklanır (veritabanı: Supabase, Frankfurt; uygulama sunucusu: Contabo; ağ koruması: Cloudflare). Bu aktarım KVKK m.9’a uygun mekanizmalarla yapılır.</p>
 
       <h2>7. Saklama süresi ve silme</h2>
       <ul>

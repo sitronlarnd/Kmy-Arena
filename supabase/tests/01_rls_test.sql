@@ -1313,6 +1313,30 @@ begin
 end $$;
 rollback;
 
+\echo '▶ 23. Engelleme'
+begin;
+create temp table e as
+select u1.kullanici_id as a, u2.kullanici_id as b, u1.klan_id, u1.dershane_id from public.klan_uyelik u1 join public.klan_uyelik u2 on u2.klan_id = u1.klan_id and u2.kullanici_id <> u1.kullanici_id limit 1;
+grant select on e to authenticated;
+insert into public.klan_mesaj (klan_id, dershane_id, kullanici_id, tur, kod) select klan_id, dershane_id, b, 'hazir', 'engel_test' from e;
+do $$ begin perform test.dogrula((select public.sistem_klan_mesajlar(a)::text like '%engel_test%' from e), 'mesaj baştan görünmüyor'); end $$;
+create temp table em as select max(id) as id from public.klan_mesaj where kod = 'engel_test'; grant select on em to authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', (select a from e), 'role', 'authenticated')::text, true);
+set local role authenticated;
+do $$ begin
+  perform public.yazari_engelle('klan_mesaj', (select id::text from em));
+  perform test.dogrula((select count(*) from public.engellediklerim()) = 1, 'engel listesi boş');
+end $$;
+reset role;
+do $$ begin
+  perform test.dogrula((select public.sistem_klan_mesajlar(a)::text not like '%engel_test%' from e), 'engellenenin mesajı görünüyor');
+  perform test.dogrula((select public.sistem_klan_mesajlar(b)::text like '%engel_test%' from e), 'engellenen kendi mesajını göremiyor');
+end $$;
+select set_config('request.jwt.claims', json_build_object('sub', (select b from e), 'role', 'authenticated')::text, true);
+set local role authenticated;
+do $$ begin perform test.dogrula((select count(*) from public.engellediklerim()) = 0, 'başkasının engel listesi göründü'); end $$;
+rollback;
+
 \echo '✔ Tüm veritabanı testleri geçti'
 
 

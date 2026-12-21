@@ -59,7 +59,7 @@ export default function FotografCoz() {
           </View>
         </Kart>
       )}
-      {taraniyor && <Metin ortala renk={OYUN.elmas}>{t("fotograf.taraniyor")}</Metin>}
+      {taraniyor && <Metin ortala renk={tema.elmasMetin}>{t("fotograf.taraniyor")}</Metin>}
       {hata && <Metin renk={tema.yanlis}>{hata}</Metin>}
       {!taraniyor && (
         <>

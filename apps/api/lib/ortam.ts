@@ -21,7 +21,8 @@ let onbellek: SunucuOrtami | null = null;
 
 export function ortam(): SunucuOrtami {
   if (onbellek) return onbellek;
-  const sonuc = Sema.safeParse(process.env);
+  // .env dosyasında boş bırakılan satır "tanımsız" demektir.
+  const sonuc = Sema.safeParse(Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== "")));
   if (!sonuc.success) {
     const eksik = sonuc.error.issues.map((i) => i.path.join(".")).join(", ");
     throw new Error(`Ortam değişkenleri eksik veya hatalı: ${eksik}`);

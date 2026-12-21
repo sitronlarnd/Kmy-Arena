@@ -8,16 +8,21 @@
 
 ## Yurt dışı aktarım: veritabanı Frankfurt'ta
 
-Veritabanı, dosya depolama ve Vercel fonksiyonları **AB'de (Frankfurt)** çalışır. Bu, KVKK
+Veritabanı ve dosya depolama Supabase'de, **AB'de (Frankfurt)** çalışır; panel ve API Contabo'daki
+sunucudadır, trafik Cloudflare üzerinden geçer. Sunucunun ülkesi Contabo panelinden teyit edilip
+aydınlatma metnine yazılmalı. Bu, KVKK
 kapsamında **yurt dışına aktarım** sayılır. Yapılacaklar (avukatla teyit edilecek):
 
 - KVKK m.9 kapsamındaki aktarım mekanizmasının seçilmesi (ör. Kurul'un yayımladığı standart
   sözleşme) ve gerektiğinde Kurum'a bildirim.
 - Aydınlatma metninde aktarımın, alıcı ülkenin ve amacın açıkça yazılması.
-- Supabase ve Vercel ile veri işleme sözleşmelerinin (DPA) imzalanması.
+- Supabase, Contabo ve Cloudflare ile veri işleme sözleşmelerinin (DPA) imzalanması.
 - Bölge değişikliği gerekirse `VERI_BOLGESI` ortam değişkeni ve yeni Supabase projesi.
 
-## AI sağlayıcısı
+## AI sağlayıcısı (kapalı)
+
+> Yapay zekâ varsayılan olarak kapalıdır; bu hâlde hiçbir içerik dışarı gitmez. Aşağısı yalnızca
+> bir gün açılırsa geçerlidir.
 
 KMYAI'ye (ve onun üzerinden model sağlayıcısına) **kişisel veri gönderilmez**: yalnızca soru içeriği,
 kazanım ve anonim istatistik gider. Teknik önlemler:

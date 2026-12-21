@@ -1,16 +1,18 @@
 import { SIKLAR, type Sik } from "@kmy/shared";
 import { t, type MetinAnahtari } from "@kmy/shared/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Stack, useLocalSearchParams } from "expo-router";
-import { Bot, Check, CheckCircle2, Flag, GraduationCap, Lightbulb, Send, Sparkles, Star } from "lucide-react-native";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Bot, Check, CheckCircle2, GraduationCap, Lightbulb, Send, Sparkles, Star } from "lucide-react-native";
 import { useState } from "react";
-import { Image, Pressable, TextInput, View } from "react-native";
+import { Image, TextInput, View } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 import { Konfeti, RozetKutlama } from "@/bilesenler/Kutlama";
 import { Ekran } from "@/bilesenler/Ekran";
+import { SikayetEngelle } from "@/bilesenler/SikayetEngelle";
 import { MatematikMetni } from "@/bilesenler/MatematikMetni";
 import { Basilabilir, Dugme, Etiket, Kart, Metin, titret } from "@/bilesenler/ui";
 import { api, ApiHatasi } from "@/lib/api";
+import { konuAdi } from "@/lib/konu";
 import { useOyunYenile } from "@/lib/oyun";
 import { ne_zaman } from "@/lib/topluluk";
 import { BOYUT, OYUN, useTema, yazi } from "@/lib/tema";
@@ -68,20 +70,16 @@ export default function ToplulukDetay() {
         <>
           <Kart vurgu={d.durum === "cozuldu" ? tema.dogru : OYUN.elmas}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-              <Etiket metin={d.ders} renk={OYUN.elmas} />
-              {d.kazanim && <Etiket metin={d.kazanim.kod} renk={tema.soluk} />}
+              <Etiket metin={d.ders} renk={tema.elmasMetin} />
+              {d.kazanim && <Etiket metin={konuAdi(d.kazanim.aciklama)} renk={tema.soluk} />}
               {d.durum === "cozuldu" && <Etiket metin={t("topluluk.cozuldu")} renk={tema.dogru} ikon={CheckCircle2} />}
               <Metin tur="kucuk" soluk stil={{ marginLeft: "auto" }}>{d.benim ? "Sen" : d.soran} · {ne_zaman(d.olusturma)}</Metin>
             </View>
             <MatematikMetni md={d.metin} renk={tema.metin} boyut={BOYUT.soruMetni} />
             {d.gorsel_url && <Image source={{ uri: d.gorsel_url }} style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 14 }} resizeMode="contain" accessibilityLabel={t("fotograf.okunanSoru")} />}
             {!d.benim && (
-              <Pressable onPress={() => void yap("sk", "/api/topluluk/sikayet", { hedefTur: "topluluk_soru", hedefId: d.id, sebep: "uygunsuz" }, () => setBilgi(t("topluluk.sikayetEdildi")))} accessibilityRole="button">
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                  <Flag size={12} color={tema.soluk} />
-                  <Metin tur="kucuk" soluk stil={{ fontSize: 11 }}>{t("topluluk.sikayet")}</Metin>
-                </View>
-              </Pressable>
+              <SikayetEngelle tur="topluluk_soru" id={d.id} hata={setHata} engellendi={() => { void qc.invalidateQueries({ queryKey: ["topluluk"] }); router.back(); }}
+                sikayet={() => void yap("sk", "/api/topluluk/sikayet", { hedefTur: "topluluk_soru", hedefId: d.id, sebep: "uygunsuz" }, () => setBilgi(t("topluluk.sikayetEdildi")))} />
             )}
           </Kart>
 
@@ -141,12 +139,8 @@ export default function ToplulukDetay() {
                   })} />
               )}
               {!c.benim && (
-                <Pressable onPress={() => void yap("sk", "/api/topluluk/sikayet", { hedefTur: "topluluk_cevap", hedefId: c.id, sebep: "uygunsuz" }, () => setBilgi(t("topluluk.sikayetEdildi")))} accessibilityRole="button">
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                    <Flag size={12} color={tema.soluk} />
-                    <Metin tur="kucuk" soluk stil={{ fontSize: 11 }}>{t("topluluk.sikayet")}</Metin>
-                  </View>
-                </Pressable>
+                <SikayetEngelle tur="topluluk_cevap" id={c.id} hata={setHata} engellendi={() => { setBilgi(t("engel.edildi")); void qc.invalidateQueries({ queryKey: ["topluluk-detay", id] }); }}
+                  sikayet={() => void yap("sk", "/api/topluluk/sikayet", { hedefTur: "topluluk_cevap", hedefId: c.id, sebep: "uygunsuz" }, () => setBilgi(t("topluluk.sikayetEdildi")))} />
               )}
             </Kart>
           ))}

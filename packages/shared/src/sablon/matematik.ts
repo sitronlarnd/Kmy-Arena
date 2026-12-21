@@ -141,7 +141,7 @@ export const MATEMATIK: Sablon[] = [
   }),
   sab(["LGS.MAT.03.05", "TYT.MAT.01.10"], [3, 8], (r) => {
     const k = r.sec([2, 3, 5]), a = r.tam(3, 7), b = r.tam(2, 5), c = r.tam(1, 4), s = a + b - c;
-    if (a === b || s < 1 || c === b) return null;
+    if (a === b || s < 1 || c === b || c === a) return null;
     const y = (t: number) => (t === 1 ? `$\\sqrt{${k}}$` : `$${t}\\sqrt{${k}}$`);
     return { g: `$\\sqrt{${a * a * k}} + \\sqrt{${b * b * k}} - \\sqrt{${c * c * k}}$ işleminin sonucu hangisidir?`, d: y(s),
       y: [[y(a + b + c), "Son terimi çıkarmak yerine ekledin."], [y(a + b), "Son terimi çıkarmayı unuttun."], [`$\\sqrt{${(a * a + b * b - c * c) * k}}$`, "Kök içlerini doğrudan topladın."], [n(s), `$\\sqrt{${k}}$ çarpanını yazmadın.`], [y(s + 1), "Katsayıları toplarken hata yaptın."]],

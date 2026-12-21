@@ -1,0 +1,15 @@
+**/node_modules
+**/.next
+**/.expo
+**/dist
+**/*.tsbuildinfo
+**/.env*
+.git
+.vercel
+docs
+marka
+supabase
+seed
+sunucu/.env
+apps/mobile/ios
+apps/mobile/android
