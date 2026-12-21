@@ -3,12 +3,12 @@ import { ortam } from "@/lib/ortam";
 import { havuzDoldurIsi, kalibrasyonIsi } from "@/lib/isler";
 import { OYUN_AYARLARI } from "@kmy/shared";
 import { bugunIst, haftaBasi } from "@/lib/oyun-servisi";
-import { aiBekleyenleriIsle } from "@/lib/topluluk-servisi";
 import { servisIstemcisi } from "@/lib/supabase";
 import { bildirimleriGonder, veliHaftalikGonder } from "@/lib/bildirim";
 import { turnuvaMaclariniHazirla } from "@/lib/duello-servisi";
 import { epostaGonder } from "@/lib/eposta";
 import { sablon } from "@/lib/sablon";
+import { tanitimGonder } from "@/lib/tanitim";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -17,7 +17,7 @@ type Is = () => Promise<Record<string, unknown>>;
 
 /**
  * Arka plan işleri (Vercel Cron). Yeni işler fazlarla eklenir:
- *  Faz 1: havuz-doldur (soru üretim + doğrulama), kalibrasyon
+ *  Faz 1: havuz-doldur (şablondan soru üretimi, yapay zekâsız), kalibrasyon
  *  Faz 2: lig-hafta-sonu, sezon-sonu
  *  Faz 6: veli-raporu, risk-skoru, planli-raporlar
  *  Faz 7: pilot-raporu (30 gün sonunda dershaneye otomatik etki raporu)
@@ -62,10 +62,10 @@ const ISLER: Record<string, Is> = {
     if (error) throw error;
     return { bolum: data };
   },
-  "havuz-doldur": async () => {
-    const o = await havuzDoldurIsi(270_000);
-    return { dogrulanan: o.dogrulanan, reddedilen: o.reddedilen, atilmaOrani: o.atilmaOrani, ciftSayisi: o.raporlar.length, sureMs: o.sureMs };
-  },
+  // Her gece: şablonlardan ve elle yazılmış bankadan (dış API çağrısı yok, maliyetsiz)
+  "havuz-doldur": async () => ({ ...(await havuzDoldurIsi()) }),
+  // Hafta içi mesai saatinde, yarım saatte en çok 5 tanıtım e-postası (Merkez > Tanıtım e-postası'ndan açılır)
+  "tanitim-gonder": async () => tanitimGonder(),
   kalibrasyon: async () => kalibrasyonIsi(),
   // Pazartesi 00:10 (İstanbul): geçen haftanın lig gruplarını kapat, yükselme/düşme, sezon sonu ödülü
   "lig-kapat": async () => {
@@ -84,8 +84,6 @@ const ISLER: Record<string, Is> = {
     if (error) throw error;
     return { eslesen: data };
   },
-  // Her 5 dk: cevapsız topluluk sorularına ipucu (15 dk), çözümsüzlere tam çözüm (2 sa)
-  "topluluk-ai": async () => aiBekleyenleriIsle(),
   // Her gece: asistan sohbetleri 180 günden eskiyse silinir
   "asistan-temizle": async () => {
     const { data, error } = await servisIstemcisi().rpc("sistem_asistan_temizle");

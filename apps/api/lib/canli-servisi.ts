@@ -1,6 +1,8 @@
 import "server-only";
 import { IstemciHatasi } from "./http";
 import type { Kullanici } from "./kimlik";
+import { mufredatGetir } from "./ayarlar";
+import { derseDoldur } from "./havuz";
 import { bugunIst } from "./oyun-servisi";
 import { servisIstemcisi } from "./supabase";
 
@@ -15,6 +17,19 @@ async function grup(k: Kullanici): Promise<"LGS" | "YKS"> {
   const dersler = (data ?? []) as Array<{ sinav_turu: string }>;
   if (dersler.length === 0) throw new IstemciHatasi("soru.paketYok", 403);
   return dersler.some((d) => d.sinav_turu === "LGS") ? "LGS" : "YKS";
+}
+
+/** Oturumu açar; havuzda uygun soru yoksa grubun derslerini şablondan doldurup bir kez daha dener. */
+async function canliOlustur(p: { p_dershane: string; p_grup: string; p_gun: string; p_baslangic: string }): Promise<{ id: string | null }> {
+  const s = servisIstemcisi();
+  let r = await s.rpc("sistem_canli_olustur", p);
+  if (r.error?.message.includes("canli.soruYok")) {
+    const m = await mufredatGetir();
+    for (const d of m.dersKodla.values()) if (d.sinav === (p.p_grup === "LGS" ? "LGS" : "TYT")) await derseDoldur(d.id, 4, 10);
+    r = await s.rpc("sistem_canli_olustur", p);
+  }
+  if (r.error && !r.error.message.includes("canli.soruYok")) throw r.error;
+  return { id: r.error ? null : (r.data as string) };
 }
 
 export async function canliDurum(k: Kullanici): Promise<Record<string, unknown>> {
@@ -37,12 +52,9 @@ export async function canliDurum(k: Kullanici): Promise<Record<string, unknown>>
   }
   let id = var_?.id as string | undefined;
   if (!id) {
-    const { data, error } = await s.rpc("sistem_canli_olustur", { p_dershane: k.dershaneId, p_grup: g, p_gun: gun, p_baslangic: new Date(planli).toISOString() });
-    if (error) {
-      if (error.message.includes("canli.soruYok")) return { durum: "kapali", neden: "canli.soruYok" };
-      throw error;
-    }
-    id = data as string;
+    const o = await canliOlustur({ p_dershane: k.dershaneId, p_grup: g, p_gun: gun, p_baslangic: new Date(planli).toISOString() });
+    if (!o.id) return { durum: "kapali", neden: "canli.soruYok" };
+    id = o.id;
   }
   const { data: o, error } = await s.rpc("sistem_canli_durum", { p_oturum: id, p_kullanici: k.id });
   if (error) throw error;
@@ -68,8 +80,7 @@ export async function canliHemenBaslat(dershaneId: string): Promise<void> {
   const baslangic = new Date(Date.now() + 60_000).toISOString();
   await s.from("canli_oturum").delete().eq("dershane_id", dershaneId).eq("gun", gun);
   for (const g of ["LGS", "YKS"]) {
-    const { error } = await s.rpc("sistem_canli_olustur", { p_dershane: dershaneId, p_grup: g, p_gun: gun, p_baslangic: baslangic });
-    if (error && !error.message.includes("canli.soruYok")) throw error;
+    await canliOlustur({ p_dershane: dershaneId, p_grup: g, p_gun: gun, p_baslangic: baslangic });
   }
 }
 

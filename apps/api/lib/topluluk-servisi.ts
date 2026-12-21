@@ -1,5 +1,5 @@
 import "server-only";
-import { jsonAyikla, TOPLULUK_COZUM_V1, TOPLULUK_DEGERLENDIRME_V1, TOPLULUK_IPUCU_V1, GORSEL_OKUMA_V1, type SohbetMesaji } from "@kmy/ai";
+import { jsonAyikla, TOPLULUK_DEGERLENDIRME_V1, GORSEL_OKUMA_V1 } from "@kmy/ai";
 import { destekGerekli, metniDenetle, SIKAYET_SEBEPLERI, SIKLAR } from "@kmy/shared";
 import { aiAyarlari } from "./ayarlar";
 import { IstemciHatasi } from "./http";
@@ -11,7 +11,7 @@ import { servisIstemcisi } from "./supabase";
 /** Spec: ilk kabul 50 XP + 20 Altın, sonraki 20 XP; günlük topluluk XP sınırı; günlük soru sınırı */
 export const TOPLULUK_AYARLARI = {
   ilkXp: 50, ilkAltin: 20, sonrakiXp: 20, gunlukXp: 300, soranXp: 10, gunlukSoru: 10,
-  ipucuDk: 15, cozumDk: 120, cronLimit: 4, gorselBayt: 2_500_000,
+  gorselBayt: 2_500_000,
 } as const;
 const KOVA = "topluluk";
 
@@ -116,7 +116,7 @@ export async function detay(k: Kullanici, soruId: string) {
   return { ...s, cevaplar: await Promise.all(d.cevaplar.map((c) => imzala(c))) };
 }
 
-/** Cevap: kaydedilir, AI ön değerlendirmesi arka planda (after) yapılır. */
+/** Cevap: kaydedilir; doğruluğuna soran öğrenci ya da öğretmen karar verir. */
 export async function cevapla(k: Kullanici, g: { soruId?: unknown; sik?: unknown; aciklama?: unknown; gorsel?: unknown }): Promise<{ id: string }> {
   sosyalGerekli(k);
   yazmaGerekli(k);
@@ -178,34 +178,4 @@ export async function sikayet(k: Kullanici, g: { hedefTur?: unknown; hedefId?: u
   if (typeof g.hedefId !== "string" || !/^[0-9a-f-]{36}$/i.test(g.hedefId)) throw new IstemciHatasi("sikayet.gecersiz");
   const sebep = SIKAYET_SEBEPLERI.includes(g.sebep as never) ? (g.sebep as string) : "diger";
   await rpc("sistem_sikayet", { p_kullanici: k.id, p_hedef_tur: tur, p_hedef_id: g.hedefId, p_sebep: sebep, p_aciklama: null });
-}
-
-/** Cron: 15 dk cevapsız → ipucu, 2 saat çözümsüz → tam çözüm (öğretmen onayına). */
-export async function aiBekleyenleriIsle(): Promise<{ islenen: number; hata: number }> {
-  const s = servisIstemcisi();
-  const istemci = kmyai();
-  const ayar = await aiAyarlari();
-  if (!istemci || ayar.yedekMod || !kmyaiErisilebilir()) return { islenen: 0, hata: 0 };
-  const { data } = await s.rpc("sistem_topluluk_ai_bekleyenler", { p_ipucu_dk: TOPLULUK_AYARLARI.ipucuDk, p_cozum_dk: TOPLULUK_AYARLARI.cozumDk, p_limit: TOPLULUK_AYARLARI.cronLimit });
-  let islenen = 0;
-  let hata = 0;
-  for (const x of (data ?? []) as Array<{ id: string; dershane_id: string; metin: string; gorsel_metin: string | null; ders: string; kazanim: string | null; tur: "ipucu" | "cozum" }>) {
-    if (!kmyaiErisilebilir()) break;
-    const p = x.tur === "cozum" ? TOPLULUK_COZUM_V1 : TOPLULUK_IPUCU_V1;
-    const mesajlar: SohbetMesaji[] = [
-      { role: "system", content: p.metin },
-      { role: "user", content: `DERS: ${x.ders}${x.kazanim ? ` · KAZANIM: ${x.kazanim}` : ""}\n\nSORU:\n${x.metin}${x.gorsel_metin ? `\n\nFOTOĞRAFTAKİ METİN:\n${x.gorsel_metin}` : ""}` },
-    ];
-    try {
-      const r = await istemci.tamamla({
-        gorev: "asistan", ayar: { ...ayar.gorevler.asistan, maxToken: x.tur === "cozum" ? 1500 : 300 }, mesajlar, promptSurumu: p.surum,
-        baglam: { dershaneId: x.dershane_id, kullaniciId: null },
-      });
-      await s.rpc("sistem_topluluk_ai_yaz", { p_soru: x.id, p_tur: x.tur, p_metin: r.icerik.trim() });
-      islenen++;
-    } catch {
-      hata++;
-    }
-  }
-  return { islenen, hata };
 }

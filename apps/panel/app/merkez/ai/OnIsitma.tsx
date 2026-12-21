@@ -6,20 +6,16 @@ import { tarayiciIstemcisi } from "@/lib/supabase";
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "https://api-bice-phi-66.vercel.app").replace(/\/+$/, "");
 
 interface Rapor {
-  dogrulanan: number;
-  reddedilen: number;
-  atilmaOrani: number;
-  ortalamaSoruSuresiMs: number;
-  redAsamalari: Record<string, number>;
-  islenenCift: number;
-  istenenCift: number;
+  ciftSayisi: number;
+  eklenen: number;
+  bankadan: number;
   sureMs: number;
   hata?: string;
 }
 
 /**
- * Ön ısıtma / üretim testi: API'yi oturum jetonuyla çağırır (merkez.ai_yonet).
- * Bir istek en fazla ~5 dakika sürer; büyük dersler için birkaç kez çalıştır.
+ * Havuzu elle doldurma: API'yi oturum jetonuyla çağırır (merkez.ai_yonet).
+ * Şablondan üretilir, yapay zekâ çağrısı yapılmaz.
  */
 export function OnIsitma({ dersler }: { dersler: Array<{ kod: string; ad: string; sinav: string }> }) {
   const [calisiyor, setCalisiyor] = useState(false);
@@ -35,6 +31,7 @@ export function OnIsitma({ dersler }: { dersler: Array<{ kod: string; ad: string
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` },
         body: JSON.stringify({
+          tumu: form.get("islem") === "tumu",
           ...(kazanimlar.length ? { kazanimKodlari: kazanimlar } : { dersKodu: form.get("ders") }),
           bantlar: form.getAll("bant").map(Number),
           adet: Number(form.get("adet")),
@@ -60,17 +57,15 @@ export function OnIsitma({ dersler }: { dersler: Array<{ kod: string; ad: string
         {[1, 2, 3, 4, 5].map((b) => (
           <label key={b}><input type="checkbox" name="bant" value={b} defaultChecked={b <= 3} /> Bant {b}</label>
         ))}
-        <label>Adet <input type="number" name="adet" defaultValue={3} min={1} max={10} style={{ width: 60 }} /></label>
-        <button className="dugme" disabled={calisiyor}>{calisiyor ? "Üretiliyor… (en fazla 5 dk)" : "Ön ısıt / üretim testi"}</button>
+        <label>Adet <input type="number" name="adet" defaultValue={5} min={1} max={20} style={{ width: 60 }} /></label>
+        <button className="dugme ikincil" name="islem" value="secili" disabled={calisiyor}>Seçileni doldur</button>
+        <button className="dugme" name="islem" value="tumu" disabled={calisiyor}>{calisiyor ? "Dolduruluyor…" : "Bütün havuzu doldur"}</button>
       </form>
       {rapor && (
         <pre className="rapor">
           {rapor.hata
             ? `Hata: ${rapor.hata}`
-            : `İşlenen çift: ${rapor.islenenCift}/${rapor.istenenCift}
-Doğrulanan: ${rapor.dogrulanan} · Reddedilen: ${rapor.reddedilen} · Atılma oranı: %${Math.round(rapor.atilmaOrani * 100)}
-Soru başına ortalama süre: ${(rapor.ortalamaSoruSuresiMs / 1000).toFixed(1)} sn · Toplam: ${(rapor.sureMs / 1000).toFixed(0)} sn
-Red aşamaları: ${JSON.stringify(rapor.redAsamalari)}`}
+            : `Eklenen soru: ${rapor.eklenen + rapor.bankadan} · Bakılan kazanım/bant: ${rapor.ciftSayisi} · Süre: ${(rapor.sureMs / 1000).toFixed(1)} sn`}
         </pre>
       )}
     </div>

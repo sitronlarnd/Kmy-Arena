@@ -1,11 +1,14 @@
-import { AI_GOREVLERI, SORU_DOGRULAMA_VARSAYILAN, SORU_URETIM_VARSAYILAN } from "@kmy/ai";
+import { AI_GOREVLERI } from "@kmy/ai";
 import { PanelKabugu } from "@/bilesenler/PanelKabugu";
 import { servis } from "@/lib/servis";
 import { paneliKoru } from "@/lib/yetki";
-import { acilDurum, ayarGeriAl, ayarYayinla } from "./eylemler";
+import { KayitFormu } from "@/bilesenler/Kayit";
+import { acilDurum, ayarGeriAl, ayarYayinla, bankaYukle } from "./eylemler";
 import { OnIsitma } from "./OnIsitma";
 
 export const dynamic = "force-dynamic";
+
+const KAYNAKLAR = [["sablon", "şablon sorusu"], ["banka", "elle yazılmış soru"], ["ogretmen", "öğretmen sorusu"], ["ai", "eski AI sorusu"]] as const;
 
 const GOREV_ADI: Record<string, string> = {
   soru_uretim: "Soru üretimi",
@@ -41,15 +44,17 @@ export default async function AiMerkezi() {
   await paneliKoru("merkez");
   const s = servis();
   const yediGun = new Date(Date.now() - 7 * 86_400_000).toISOString();
-  const [ayarlar, uygulama, havuz, kazanimlar, dersler, tuketim, sorular, promptlar] = await Promise.all([
+  const [ayarlar, uygulama, havuz, kazanimlar, dersler, tuketim, kaynaklar] = await Promise.all([
     s.from("ai_gorev_ayari").select("gorev, surum, durum, model_birincil, model_yedek, sicaklik, max_token, zaman_asimi_ms, yeniden_deneme, yayin_tarihi").eq("kapsam", "genel").order("surum", { ascending: false }),
     s.from("uygulama_ayari").select("ai_yedek_mod, durdurulan_ai_gorevleri").maybeSingle(),
     s.rpc("sistem_havuz_durumu"),
     s.from("kazanim").select("id, kod, sira, unite:unite_id (sira, ders:ders_id (kod, ad, sinav_turu, sira))"),
     s.from("ders").select("kod, ad, sinav_turu, sira").order("sira"),
     s.from("ai_gunluk_tuketim").select("gun, amac, model, cagri, basarisiz, token_giris, token_cikis").gte("gun", yediGun.slice(0, 10)),
-    s.from("soru").select("durum, red_nedeni, prompt_surumu").eq("kaynak", "ai").gte("olusturma", yediGun).limit(10000),
-    s.from("prompt_surumu").select("gorev, surum").eq("durum", "aktif"),
+    Promise.all(KAYNAKLAR.map(async ([kod, ad]) => {
+      const { count } = await s.from("soru").select("id", { count: "exact", head: true }).eq("kaynak", kod).eq("durum", "dogrulandi");
+      return [ad, count ?? 0] as const;
+    })),
   ]);
 
   const tumAyarlar = (ayarlar.data ?? []) as Ayar[];
@@ -79,41 +84,31 @@ export default async function AiMerkezi() {
     m.cikis += Number(r.token_cikis);
     kirilim.set(k, m);
   }
-  const soruSatirlari = (sorular.data ?? []) as Array<{ durum: string; red_nedeni: string | null }>;
-  const dogrulanan = soruSatirlari.filter((r) => r.durum === "dogrulandi").length;
-  const reddedilen = soruSatirlari.filter((r) => r.durum === "reddedildi").length;
-  const redAsama = new Map<string, number>();
-  for (const r of soruSatirlari.filter((x) => x.durum === "reddedildi")) {
-    const a = (r.red_nedeni ?? "?").split(":")[0] ?? "?";
-    redAsama.set(a, (redAsama.get(a) ?? 0) + 1);
-  }
-  const aktifPrompt = (gorev: string, varsayilan: string) =>
-    ((promptlar.data ?? []) as Array<{ gorev: string; surum: string }>).find((p) => p.gorev === gorev)?.surum ?? `${varsayilan} (kod)`;
-
   return (
-    <PanelKabugu baslik="AI Merkezi" panel="merkez" aktif="/merkez/ai">
-      <p className="yol tam"><a href="/merkez">Merkez</a> / AI Merkezi</p>
+    <PanelKabugu baslik="Soru havuzu ve AI" panel="merkez" aktif="/merkez/ai">
+      <p className="yol tam"><a href="/merkez">Merkez</a> / Soru havuzu ve AI</p>
 
       <section className="kart tam">
-        <h3>Son 7 gün</h3>
-        <div className="metrikler">
-          <div className="metrik"><strong>{dogrulanan}</strong><span>doğrulanan soru</span></div>
-          <div className="metrik"><strong>{reddedilen}</strong><span>atılan soru</span></div>
-          <div className="metrik"><strong>%{dogrulanan + reddedilen ? Math.round((reddedilen / (dogrulanan + reddedilen)) * 100) : 0}</strong><span>doğrulamada atılma oranı</span></div>
-          <div className="metrik"><strong>{[...kirilim.values()].reduce((t2, m) => t2 + m.giris + m.cikis, 0).toLocaleString("tr-TR")}</strong><span>toplam token</span></div>
+        <h3>Soru kaynağı</h3>
+        <p>Sorular yapay zekâ kullanılmadan, kod tabanlı şablonlardan ve elle yazılmış bankadan gelir; maliyeti yoktur. Havuz her gece ve öğrenci soru istediğinde kendiliğinden tamamlanır.</p>
+        <div className="metrikler" style={{ marginTop: 12 }}>
+          {kaynaklar.map(([ad, n]) => <div key={ad} className="metrik"><div><strong>{n.toLocaleString("tr-TR")}</strong><span>{ad}</span></div></div>)}
+          <div className="metrik"><div><strong>{[...kirilim.values()].reduce((t2, m) => t2 + m.giris + m.cikis, 0).toLocaleString("tr-TR")}</strong><span>AI token (son 7 gün)</span></div></div>
         </div>
-        {redAsama.size > 0 && (
-          <p style={{ marginTop: 12 }}>Red aşamaları: {[...redAsama].map(([a, n]) => `${a} ${n}`).join(" · ")}</p>
-        )}
-        <p style={{ marginTop: 8 }}>
-          Aktif promptlar: <span className="rozet">{aktifPrompt("soru_uretim", SORU_URETIM_VARSAYILAN.surum)}</span>{" "}
-          <span className="rozet">{aktifPrompt("soru_dogrulama", SORU_DOGRULAMA_VARSAYILAN.surum)}</span>
-        </p>
       </section>
 
       <section className="kart tam">
-        <h3>Görev bazlı model ayarları</h3>
-        <p>Değişiklik yeni sürüm olarak yayınlanır; uygulamalar en geç 1 dakikada yeni ayarı kullanır. Model adları KMYAI\'deki adlarıyla yazılır.</p>
+        <h3>Soru bankası yükle</h3>
+        <p style={{ marginBottom: 10 }}>Size ait ya da yayın hakkını aldığınız sorular Excel&apos;den ortak havuza eklenir ve bütün dershanelerdeki öğrencilere sorulur. <a href="/ogretmen/sorular/sablon">Örnek dosyayı indir</a></p>
+        <KayitFormu eylem={bankaYukle} dugme="Havuza ekle" dosya>
+          <input type="file" name="dosya" accept=".xlsx,.csv" required className="alan" aria-label="Soru dosyası" />
+          <label style={{ display: "flex", alignItems: "center" }}><input type="checkbox" name="hak" style={{ minHeight: 0 }} /> Bu soruların yayın hakkı bizde</label>
+        </KayitFormu>
+      </section>
+
+      <section className="kart tam">
+        <h3>AI görevlerinin model ayarları</h3>
+        <p>Yalnız AI anahtarı (KMYAI_API_KEY) bağlıysa ve görev aşağıda durdurulmamışsa kullanılır. Değişiklik yeni sürüm olarak yayınlanır; uygulamalar en geç 1 dakikada yeni ayarı kullanır. Model adları KMYAI&apos;deki adlarıyla yazılır.</p>
         <div style={{ overflowX: "auto", marginTop: 12 }}>
           <table className="tablo">
             <thead>
@@ -156,7 +151,7 @@ export default async function AiMerkezi() {
       <section className="kart tam">
         <h3>Acil durum anahtarları</h3>
         <form action={acilDurum} className="form" style={{ marginTop: 8 }}>
-          <label><input type="checkbox" name="ai_yedek_mod" defaultChecked={Boolean(uygulama.data?.ai_yedek_mod)} /> <strong>Yedek mod</strong> (KMYAI'ye gidilmez, yalnızca havuzdaki doğrulanmış sorular)</label>
+          <label><input type="checkbox" name="ai_yedek_mod" defaultChecked={Boolean(uygulama.data?.ai_yedek_mod)} /> <strong>AI tümüyle kapalı</strong> (hiçbir AI çağrısı yapılmaz: asistan ve fotoğraf okuma kapanır)</label>
           {AI_GOREVLERI.map((g) => (
             <label key={g}><input type="checkbox" name={`durdur_${g}`} defaultChecked={durdurulan.has(g)} /> {GOREV_ADI[g]} durdur</label>
           ))}
@@ -166,7 +161,7 @@ export default async function AiMerkezi() {
 
       <section className="kart tam">
         <h3>Soru havuzu (doğrulanmış soru sayısı, kazanım × zorluk bandı)</h3>
-        <p>Yeşil ≥ 8, sarı 3-7, kırmızı &lt; 3. Parantez içi: düelloya uygun taze soru. Havuz her 10 dakikada otomatik dolar.</p>
+        <p>Yeşil ≥ 8, sarı 3-7, kırmızı &lt; 3. Parantez içi: düelloya uygun taze soru. Şablonu yüksek zorluğa çıkmayan kazanımlarda üst bantların boş olması normaldir.</p>
         <OnIsitma dersler={((dersler.data ?? []) as Array<{ kod: string; ad: string; sinav_turu: string }>).map((d) => ({ kod: d.kod, ad: d.ad, sinav: d.sinav_turu }))} />
         <div style={{ overflowX: "auto", marginTop: 12 }}>
           <table className="tablo">

@@ -12,7 +12,7 @@
     },
     {
       "path": "/api/cron/havuz-doldur",
-      "schedule": "*/10 * * * *"
+      "schedule": "15 1 * * *"
     },
     {
       "path": "/api/cron/kalibrasyon",
@@ -29,10 +29,6 @@
     {
       "path": "/api/cron/klan-savas-kapat",
       "schedule": "5 18 * * 0"
-    },
-    {
-      "path": "/api/cron/topluluk-ai",
-      "schedule": "*/5 * * * *"
     },
     {
       "path": "/api/cron/asistan-temizle",
@@ -57,6 +53,10 @@
     {
       "path": "/api/cron/lisans-takip",
       "schedule": "15 5 * * *"
+    },
+    {
+      "path": "/api/cron/tanitim-gonder",
+      "schedule": "*/30 7-13 * * 1-5"
     }
   ]
 }

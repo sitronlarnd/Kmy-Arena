@@ -13,3 +13,9 @@ export async function dersListesi(): Promise<{ id: string; ad: string; sinav_tur
   const { data } = await servis().from("ders").select("id, ad, sinav_turu").order("sinav_turu").order("sira");
   return (data ?? []) as { id: string; ad: string; sinav_turu: string }[];
 }
+
+/** Yapay zekâ anahtarı Merkez'den açılmış mı? Kapalıyken fotoğraftan okuma gösterilmez. */
+export async function aiAcik(): Promise<boolean> {
+  const { data } = await servis().from("uygulama_ayari").select("ai_yedek_mod").maybeSingle();
+  return data?.ai_yedek_mod === false;
+}

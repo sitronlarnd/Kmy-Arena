@@ -1244,6 +1244,53 @@ do $$ begin
 end $$;
 rollback;
 
+\echo '▶ Yapay zekâsız havuz ve tanıtım e-postası'
+begin;
+do $$
+declare kz uuid := app.sabit_uuid('kazanim:M.8.1.2.1'); n int; r jsonb; a public.tanitim_aday; v_soru jsonb;
+begin
+  perform test.dogrula((select ai_yedek_mod from public.uygulama_ayari), 'AI kapalı başlamalı');
+  v_soru := jsonb_build_object('kaynak', 'sablon', 'kazanim_id', kz, 'sinav_turu', 'LGS', 'soru_tipi', 'islem', 'zorluk', 3, 'tahmini_sure_sn', 40, 'govde_md', 'x',
+    'siklar', '{"A":"1","B":"2","C":"3","D":"4"}'::jsonb, 'dogru', 'A', 'cozum_adimlari', '[]'::jsonb, 'celdirici_notlari', '{}'::jsonb, 'ipuclari', '[]'::jsonb,
+    'prompt_surumu', 't', 'durum', 'dogrulandi', 'imza', repeat('a', 40));
+  n := public.sistem_soru_ekle(jsonb_build_array(v_soru, v_soru, v_soru || '{"kaynak":"ogretmen"}'));
+  perform test.dogrula(n = 1, 'aynı imza iki kez girdi ya da öğretmen sorusu sızdı: ' || n);
+  begin
+    insert into public.soru (kaynak, dershane_id, kazanim_id, sinav_turu, soru_tipi, zorluk, govde_md, siklar, dogru)
+    values ('sablon', app.sabit_uuid('dershane:demo'), kz, 'LGS', 'islem', 3, 'x', '{}', 'A');
+    raise exception 'TEST BAŞARISIZ: şablon sorusu dershaneye bağlandı';
+  exception when check_violation or foreign_key_violation then null; end;
+
+  begin update public.tanitim_ayar set aktif = true; raise exception 'TEST BAŞARISIZ: gönderen bilgisi olmadan açıldı';
+  exception when check_violation then null; end;
+  update public.tanitim_ayar set unvan = 'Örnek Ltd.', adres = 'Ankara Çankaya', yanit_adresi = 'a@ornek.test', site = 'https://ornek.test', gunluk_sinir = 2, aktif = true;
+  insert into public.tanitim_aday (dershane_adi, eposta, kaynak, durum, sonraki, iys_kontrol)
+  select 'D' || i, 'd' || i || '@ornek.test', 'test', 'sirada', now() - make_interval(mins => i), case when i = 5 then null else now() end from generate_series(1, 5) i;
+  r := public.sistem_tanitim_sec(10);
+  perform test.dogrula(jsonb_array_length(r) = 2, 'günlük sınır aşıldı');
+  perform test.dogrula(jsonb_array_length(public.sistem_tanitim_sec(10)) = 0, 'sınır dolmuşken yeniden seçti');
+  perform public.sistem_tanitim_sonuc((r -> 0 ->> 'gonderim')::bigint, true, null, 'x');
+  select * into a from public.tanitim_aday where id = (r -> 0 -> 'aday' ->> 'id')::uuid;
+  perform test.dogrula(a.adim = 1 and a.durum = 'sirada' and a.sonraki > now() + interval '3 days', 'sonraki adım planlanmadı');
+  perform public.sistem_tanitim_cikis(a.kod);
+  perform test.dogrula((select durum from public.tanitim_aday where id = a.id) = 'cikti', 'çıkış işlenmedi');
+  delete from public.tanitim_aday where id = a.id;
+  insert into public.tanitim_aday (dershane_adi, eposta, kaynak) values ('Dershane', upper(a.eposta::text), 'test');
+  perform test.dogrula(not exists (select 1 from public.tanitim_aday where eposta = a.eposta), 'çıkan adres yeniden eklendi');
+  insert into public.teklif (dershane_adi, sehir, yetkili, eposta) values ('D1', 'Ankara', 'Y', 'd1@ornek.test');
+  perform test.dogrula((select durum from public.tanitim_aday where eposta = 'd1@ornek.test') = 'donustu', 'form dolduran aday diziden çıkmadı');
+  update public.tanitim_ayar set gunluk_sinir = 50;
+  r := public.sistem_tanitim_sec(10);
+  perform test.dogrula(jsonb_array_length(r) <= 2 and r::text not like '%d5@ornek%', 'İYS kontrolü olmayan aday seçildi');
+end $$;
+select test.oturum('ogrenci01@demo.kmyarena.demo');
+set local role authenticated;
+do $$ begin
+  begin perform 1 from public.tanitim_aday; raise exception 'TEST BAŞARISIZ: öğrenci aday listesini okudu'; exception when insufficient_privilege then null; end;
+  perform test.dogrula(not exists (select 1 from public.ozelliklerim() where kod in ('ai', 'asistan', 'fotograftan_coz') and acik), 'AI kapalıyken özellik açık görünüyor');
+end $$;
+rollback;
+
 \echo '✔ Tüm veritabanı testleri geçti'
 
 

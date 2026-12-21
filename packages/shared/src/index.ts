@@ -9,3 +9,4 @@ export * from "./api-tipleri";
 export * from "./oyun-katalogu";
 export * from "./moderasyon";
 export * from "./klan-katalogu";
+export * from "./tanitim";

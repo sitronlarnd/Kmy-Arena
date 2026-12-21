@@ -7,6 +7,7 @@ import { apiCagir } from "@/lib/api";
 import { yetkiIste } from "@/lib/hesap";
 import { hataMetni } from "@/lib/panel";
 import { servis } from "@/lib/servis";
+import { soruTablosuOku } from "@/lib/soru-tablosu";
 import { sunucuIstemcisi } from "@/lib/supabase";
 
 export interface SoruGirdisi {
@@ -54,18 +55,17 @@ export async function soruDurum(id: string, durum: "dogrulandi" | "emekli" | "si
   } catch (e) { return { hata: hataMetni(e) }; }
 }
 
-export async function aiUret(_o: KayitSonucu, f: FormData): Promise<KayitSonucu> {
+export async function sablondanUret(_o: KayitSonucu, f: FormData): Promise<KayitSonucu> {
   try {
-    const r = await apiCagir<{ uretilen: number; reddedilen: number }>("/api/ogretmen/uret", {
+    const r = await apiCagir<{ uretilen: number }>("/api/ogretmen/uret", {
       kazanimId: String(f.get("kazanim") ?? ""), zorluk: Number(f.get("zorluk")) || 5, adet: Number(f.get("adet")) || 3,
     });
     revalidatePath("/ogretmen/sorular");
     return r.uretilen
-      ? { tamam: `${r.uretilen} soru üretildi ve onayınıza düştü${r.reddedilen ? ` (${r.reddedilen} soru kontrolü geçemediği için atıldı)` : ""}.` }
-      : { hata: "Kontrolü geçen soru üretilemedi, tekrar deneyin." };
+      ? { tamam: `${r.uretilen} soru hazırlandı ve onayınıza düştü.` }
+      : { hata: "Bu kazanımdaki hazır soruların hepsi arşivinizde. Başka bir kazanım ya da zorluk seçin." };
   } catch (e) {
-    const m = e instanceof Error ? e.message : "";
-    return { hata: m === "ogretmen.gunlukSinir" ? "Günlük AI soru sınırına ulaştınız (60)." : m === "asistan.mesgul" ? "AI şu an meşgul, birazdan tekrar deneyin." : hataMetni(e) };
+    return { hata: hataMetni(e) };
   }
 }
 
@@ -108,4 +108,26 @@ export async function arsivdenOdev(_o: KayitSonucu, f: FormData): Promise<KayitS
   } catch (e) {
     return { hata: e instanceof Error && e.message.includes("panel.soruSec") ? "Yalnız onaylı arşiv sorularını seçin (1-50)." : hataMetni(e) };
   }
+}
+
+/** Excel/CSV'den toplu soru: arşive onaylanmış olarak girer (öğretmen kendi sorusunu yükler). */
+export async function soruYukle(_o: KayitSonucu, f: FormData): Promise<KayitSonucu> {
+  try {
+    const k = await yetkiIste("soru.yukle");
+    const dosya = f.get("dosya");
+    if (!(dosya instanceof File) || dosya.size === 0) return { hata: "Dosya seçin." };
+    const { sorular, hatalar } = await soruTablosuOku(dosya);
+    if (!sorular.length) return { hata: "Dosyada yüklenebilecek soru yok.", hatalar };
+    const { data: eski, error: e1 } = await servis().from("soru").select("imza").eq("ogretmen_id", k.kullaniciId).not("imza", "is", null).limit(20000);
+    if (e1) throw e1;
+    const var_ = new Set(eski.map((x) => x.imza as string));
+    const yeni = sorular.filter((x) => !var_.has(x.imza));
+    const paylasim = f.get("paylas") === "on" ? "dershane" : "kendim";
+    for (let i = 0; i < yeni.length; i += 200) {
+      const { error } = await servis().from("soru").insert(yeni.slice(i, i + 200).map((x) => ({ ...x, kaynak: "ogretmen", dershane_id: k.dershaneId, ogretmen_id: k.kullaniciId, durum: "dogrulandi", paylasim })));
+      if (error) throw error;
+    }
+    revalidatePath("/ogretmen/sorular");
+    return { tamam: `${yeni.length} soru arşive eklendi.${sorular.length > yeni.length ? ` ${sorular.length - yeni.length} soru zaten vardı.` : ""}`, hatalar };
+  } catch (e) { return { hata: hataMetni(e) }; }
 }

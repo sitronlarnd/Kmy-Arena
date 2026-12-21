@@ -23,7 +23,7 @@ export async function tabloOku(dosya: File): Promise<Record<string, string>[]> {
   } else if (ad.endsWith(".csv") || ad.endsWith(".txt")) {
     const metin = (await dosya.text()).replace(/^\uFEFF/, "");
     const ayrac = (metin.split("\n")[0] ?? "").includes(";") ? ";" : ",";
-    satirlar = metin.split(/\r?\n/).filter((l) => l.trim()).map((l) => l.split(ayrac).map((h) => h.trim().replace(/^"|"$/g, "")));
+    satirlar = csvAyir(metin, ayrac);
   } else {
     throw new Error("panel.dosyaGecersiz");
   }
@@ -31,6 +31,27 @@ export async function tabloOku(dosya: File): Promise<Record<string, string>[]> {
   if (!baslik) throw new Error("panel.dosyaGecersiz");
   const anahtar = baslik.map((b) => normal(b));
   return govde.map((r) => Object.fromEntries(anahtar.map((k, i) => [k, (r[i] ?? "").trim()])));
+}
+
+/** Tırnaklı alanlardaki ayraç ve satır sonlarını koruyan CSV ayrıştırıcı. */
+export function csvAyir(metin: string, ayrac: string): string[][] {
+  const satirlar: string[][] = [];
+  let satir: string[] = [], alan = "", tirnak = false;
+  const bitir = () => { satir.push(alan.trim()); alan = ""; };
+  for (let i = 0; i < metin.length; i++) {
+    const c = metin[i] as string;
+    if (tirnak) {
+      if (c !== '"') alan += c;
+      else if (metin[i + 1] === '"') { alan += '"'; i++; }
+      else tirnak = false;
+    } else if (c === '"' && !alan.trim()) { tirnak = true; alan = ""; }
+    else if (c === ayrac) bitir();
+    else if (c === "\n") { bitir(); satirlar.push(satir); satir = []; }
+    else if (c !== "\r") alan += c;
+  }
+  bitir();
+  satirlar.push(satir);
+  return satirlar.filter((r) => r.some(Boolean));
 }
 
 /** "Doğum Yılı" → "dogumyili", "E-posta" → "eposta" */

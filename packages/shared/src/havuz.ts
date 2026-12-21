@@ -1,8 +1,9 @@
 /**
  * Soru havuzu politikası (karar #1).
  *
- * - AI sürekli soru üretir; doğrulanmış her soru havuza girer ve FARKLI
- *   öğrencilere tekrar sunulur.
+ * - Sorular yapay zekâyla ÜRETİLMEZ: kod tabanlı şablonlardan (`sablon/`) ve elle
+ *   yazılmış bankadan gelir; maliyeti yoktur. Havuzdaki soru FARKLI öğrencilere
+ *   tekrar sunulur.
  * - Aynı öğrenci aynı soruyu asla iki kez görmez (veritabanında
  *   soru_gosterim(kullanici_id, soru_id) birincil anahtarı ile garanti).
  * - Düelloda yalnızca taze / az kullanılmış sorular kullanılır.
@@ -30,12 +31,10 @@ export const HAVUZ_AYARLARI = {
   duelloMinTaze: 4,
   /** Hata bildirimi oranı bu eşiği geçerse soru incelemeye düşer */
   hataOraniEsigi: 0.05,
-  /** Cron: son 7 günde çözülen kazanımlarda bant başına hedef */
-  aktifHedef: 8,
-  /** Cron: satılan paketlerdeki diğer kazanımların kolay bantlarında (1-2) hedef */
-  sogukHedef: 2,
-  /** Cron: bir çalıştırmada (10 dk) üretilecek en fazla soru — token tüketim sınırı */
-  cronMaxSoru: 4,
+  /** Gece işi: son 7 günde çözülen kazanımlarda bant başına hedef */
+  aktifHedef: 12,
+  /** Gece işi: diğer kazanımlarda bant başına hedef */
+  sogukHedef: 3,
 } as const;
 
 export interface HavuzSorusu {

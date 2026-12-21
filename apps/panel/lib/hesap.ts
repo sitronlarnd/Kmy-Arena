@@ -79,13 +79,13 @@ export async function sifreSifirla(kullaniciId: string): Promise<string> {
 }
 
 /** Resend ile e-posta (anahtar yoksa atlanır). */
-export async function eposta(kime: string, konu: string, metin: string): Promise<boolean> {
+export async function eposta(kime: string, konu: string, metin: string, html?: string): Promise<boolean> {
   const anahtar = process.env.RESEND_API_KEY;
   if (!anahtar) return false;
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${anahtar}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: process.env.EPOSTA_GONDEREN ?? "KMY Arena <bildirim@kmyai.cloud>", to: [kime], subject: konu, text: metin }),
+    body: JSON.stringify({ from: process.env.EPOSTA_GONDEREN ?? "KMY Arena <bildirim@kmyai.cloud>", to: [kime], subject: konu, text: metin, ...(html ? { html } : {}) }),
   }).catch(() => null);
   return Boolean(r?.ok);
 }

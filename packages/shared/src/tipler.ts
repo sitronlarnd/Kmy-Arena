@@ -43,7 +43,8 @@ export type SoruTipi = (typeof SORU_TIPLERI)[number];
 /** Soru havuzundaki bir sorunun yaşam döngüsü. */
 export type SoruDurumu = "uretildi" | "dogrulandi" | "reddedildi" | "emekli";
 
-export type SoruKaynagi = "ai" | "ogretmen";
+/** sablon: kodla üretilen · banka: elle yazılmış · ogretmen: dershane arşivi · ai: eski yapay zekâ havuzu */
+export type SoruKaynagi = "sablon" | "banka" | "ogretmen" | "ai";
 
 /** Bir değeri [min, max] aralığına sıkıştırır. */
 export function sinirla(deger: number, min: number, max: number): number {

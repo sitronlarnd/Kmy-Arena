@@ -17,16 +17,16 @@ import {
   type Sik,
   type SiradakiIstegi,
   type SiradakiYaniti,
+  type SoruKaynagi,
   type SoruModu,
   type SoruTipi,
   type Ustalik,
 } from "@kmy/shared";
 import { after } from "next/server";
-import { aiAyarlari, mufredatGetir, oyunAyarlari, type Mufredat, type MufredatKazanimi } from "./ayarlar";
-import { arkaPlanIhtiyaci, havuzuDoldur } from "./havuz";
+import { mufredatGetir, oyunAyarlari, type Mufredat, type MufredatKazanimi } from "./ayarlar";
+import { ogrenciStogu } from "./havuz";
 import { IstemciHatasi } from "./http";
 import type { Kullanici } from "./kimlik";
-import { kmyai, kmyaiErisilebilir } from "./kmyai";
 import { katki as klanKatki } from "./klan-servisi";
 import { cevapSonrasiOyun } from "./oyun-servisi";
 import { servisIstemcisi } from "./supabase";
@@ -45,7 +45,7 @@ interface SoruSatiri {
   cozum_adimlari: string[];
   celdirici_notlari: Partial<Record<Sik, string>>;
   ipuclari: string[];
-  kaynak: "ai" | "ogretmen";
+  kaynak: SoruKaynagi;
 }
 
 interface SecimSonucu {
@@ -54,8 +54,6 @@ interface SecimSonucu {
   bant: number;
   bant_stok: number;
 }
-
-const BEKLEME_MS = 6000;
 
 function istemciSorusu(s: SoruSatiri, k: MufredatKazanimi, ipucuSayisi = 0): IstemciSorusu {
   return {
@@ -75,21 +73,22 @@ function istemciSorusu(s: SoruSatiri, k: MufredatKazanimi, ipucuSayisi = 0): Ist
   };
 }
 
-/** Arka planda havuzu doldur (yanıt gönderildikten sonra çalışır). */
-function arkaPlandaDoldur(kazanimId: string, bant: number, adet: number): void {
-  if (adet <= 0) return;
-  after(async () => {
-    try {
-      await havuzuDoldur(kazanimId, bant, adet, 240_000);
-    } catch (h) {
-      console.error("arka plan üretimi başarısız", h);
-    }
-  });
+/**
+ * Öğrenciye soru seçer. Hedef zorluğa yakın görülmemiş soru yoksa şablondan anında
+ * üretir (birkaç ms); stok azalıyorsa yanıt gittikten sonra tamamlar.
+ */
+async function soruVer(k: Kullanici, p: SecimIstegi & { kazanimId: string }): Promise<SecimSonucu> {
+  const { stok, tamamla } = await ogrenciStogu(k.id, p.kazanimId, p.hedef);
+  if (stok === 0) await tamamla();
+  else if (stok < HAVUZ_AYARLARI.ogrenciMinStok) after(() => tamamla().catch((h: unknown) => console.error("havuz doldurulamadı", h)));
+  return soruSec(k, p);
 }
+
+interface SecimIstegi { kazanimId: string | null; dersId?: string; hedef: number; baglam: string; hataDefteriId?: string | null; tespitId?: string | null }
 
 async function soruSec(
   k: Kullanici,
-  p: { kazanimId: string | null; dersId?: string; hedef: number; baglam: string; hataDefteriId?: string | null; tespitId?: string | null },
+  p: SecimIstegi,
 ): Promise<SecimSonucu> {
   const { data, error } = await servisIstemcisi().rpc("sistem_soru_sec", {
     p_kullanici: k.id,
@@ -171,12 +170,14 @@ async function beceriGetir(kullaniciId: string, kazanimId: string): Promise<{ th
   };
 }
 
-async function havuzBosYaniti(): Promise<SiradakiYaniti> {
-  const ayar = await aiAyarlari();
-  if (ayar.yedekMod || !kmyai() || !kmyaiErisilebilir() || ayar.durdurulan.has("soru_uretim")) {
-    return { durum: "yedek_mod", mesaj: "soru.yedekMod" };
-  }
-  return { durum: "hazirlaniyor", tekrarDeneMs: BEKLEME_MS };
+/** Öğrenci bu konudaki bütün soruları görmüş. */
+const KONU_BITTI: SiradakiYaniti = { durum: "yedek_mod", mesaj: "soru.yedekMod" };
+
+/** Kazanımın soruları bittiyse aynı dersin başka bir kazanımından, hedef zorluğa en yakın soru. */
+async function dersten(k: Kullanici, m: Mufredat, p: { dersId: string; hedef: number; baglam: string; tespitId?: string }): Promise<{ soru: SoruSatiri; kz: MufredatKazanimi } | null> {
+  const r = await soruSec(k, { ...p, kazanimId: null });
+  const kz = r.soru ? m.kazanimlar.get(r.soru.kazanim_id) : undefined;
+  return r.soru && kz ? { soru: r.soru, kz } : null;
 }
 
 export async function siradakiSoru(k: Kullanici, istek: SiradakiIstegi): Promise<SiradakiYaniti> {
@@ -198,11 +199,10 @@ export async function siradakiSoru(k: Kullanici, istek: SiradakiIstegi): Promise
       if (!kz) continue;
       const eski = h.soru as unknown as { zorluk: number; olculmus_zorluk: number | null } | null;
       const hedef = Number(eski?.olculmus_zorluk ?? eski?.zorluk ?? 5);
-      const r = await soruSec(k, { kazanimId: kz.id, hedef, baglam: "tekrar", hataDefteriId: h.id as string });
-      if (r.bant_stok < 2) arkaPlandaDoldur(kz.id, r.bant, arkaPlanIhtiyaci(r.bant_stok));
+      const r = await soruVer(k, { kazanimId: kz.id, hedef, baglam: "tekrar", hataDefteriId: h.id as string });
       if (r.soru) return { durum: "soru", mod, soru: istemciSorusu(r.soru, kz) };
     }
-    if ((hd ?? []).length > 0) return havuzBosYaniti();
+    if ((hd ?? []).length > 0) return KONU_BITTI;
     return { durum: "tekrar_yok" };
   }
 
@@ -250,14 +250,12 @@ export async function siradakiSoru(k: Kullanici, istek: SiradakiIstegi): Promise
     for (let i = 0; i < Math.min(kazanimlar.length, 4); i++) {
       const kz = kazanimlar[(sira + i) % kazanimlar.length];
       if (!kz) break;
-      const r = await soruSec(k, { kazanimId: kz.id, hedef, baglam: "tespit", tespitId: oturum.id });
-      if (r.bant_stok < 2) arkaPlandaDoldur(kz.id, r.bant, arkaPlanIhtiyaci(r.bant_stok));
+      const r = await soruVer(k, { kazanimId: kz.id, hedef, baglam: "tespit", tespitId: oturum.id });
       if (r.soru) return { durum: "soru", mod, soru: istemciSorusu(r.soru, kz), tespit: ilerleme };
     }
-    const r = await soruSec(k, { kazanimId: null, dersId: ders.id, hedef, baglam: "tespit", tespitId: oturum.id });
-    const kz = r.soru ? m.kazanimlar.get(r.soru.kazanim_id) : undefined;
-    if (r.soru && kz) return { durum: "soru", mod, soru: istemciSorusu(r.soru, kz), tespit: ilerleme };
-    return havuzBosYaniti();
+    const y = await dersten(k, m, { dersId: ders.id, hedef, baglam: "tespit", tespitId: oturum.id as string });
+    if (y) return { durum: "soru", mod, soru: istemciSorusu(y.soru, y.kz), tespit: ilerleme };
+    return KONU_BITTI;
   }
 
   if (mod === "odev") {
@@ -282,10 +280,9 @@ export async function siradakiSoru(k: Kullanici, istek: SiradakiIstegi): Promise
     }
     const b = await beceriGetir(k.id, okz.id);
     const hedef = od.zorluk_modu === "sabit" && od.sabit_zorluk ? od.sabit_zorluk : antrenmanZorlugu(b.theta, 0, a);
-    const r = await soruSec(k, { kazanimId: okz.id, hedef, baglam: "odev" });
-    if (r.bant_stok < 2) arkaPlandaDoldur(okz.id, r.bant, Math.max(2, arkaPlanIhtiyaci(r.bant_stok)));
+    const r = await soruVer(k, { kazanimId: okz.id, hedef, baglam: "odev" });
     if (r.soru) return { durum: "soru", mod, soru: istemciSorusu(r.soru, okz), odev: { cozulen: toplam - od.kalan, toplam, baslik: od.baslik } };
-    return havuzBosYaniti();
+    return KONU_BITTI;
   }
 
   // Antrenman
@@ -295,21 +292,13 @@ export async function siradakiSoru(k: Kullanici, istek: SiradakiIstegi): Promise
     s.from("ogrenci_ilerleme").select("akis_sirasi").eq("kullanici_id", k.id).maybeSingle(),
   ]);
   const hedef = antrenmanZorlugu(beceri.theta, ilerleme.data?.akis_sirasi ?? 0, a);
-  const r = await soruSec(k, { kazanimId: kz.id, hedef, baglam: "antrenman" });
-  if (r.soru) {
-    if ((r.uzaklik ?? 0) > 1.5 || r.bant_stok < HAVUZ_AYARLARI.ogrenciMinStok) {
-      arkaPlandaDoldur(kz.id, r.bant, Math.max(2, arkaPlanIhtiyaci(r.bant_stok)));
-    }
-    return { durum: "soru", mod, soru: istemciSorusu(r.soru, kz) };
-  }
-  arkaPlandaDoldur(kz.id, r.bant, HAVUZ_AYARLARI.ogrenciMinStok);
-  // Kazanım boşsa aynı dersin başka bir kazanımından ver (öğrenci beklemesin)
+  const r = await soruVer(k, { kazanimId: kz.id, hedef, baglam: "antrenman" });
+  if (r.soru) return { durum: "soru", mod, soru: istemciSorusu(r.soru, kz) };
   if (!istek.kazanimKodu) {
-    const yedek = await soruSec(k, { kazanimId: null, dersId: kz.dersId, hedef, baglam: "antrenman" });
-    const ykz = yedek.soru ? m.kazanimlar.get(yedek.soru.kazanim_id) : undefined;
-    if (yedek.soru && ykz) return { durum: "soru", mod, soru: istemciSorusu(yedek.soru, ykz) };
+    const y = await dersten(k, m, { dersId: kz.dersId, hedef, baglam: "antrenman" });
+    if (y) return { durum: "soru", mod, soru: istemciSorusu(y.soru, y.kz) };
   }
-  return havuzBosYaniti();
+  return KONU_BITTI;
 }
 
 // ── Cevap ───────────────────────────────────────────────────────────

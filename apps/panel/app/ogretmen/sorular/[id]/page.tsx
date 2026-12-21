@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { PanelKabugu } from "@/bilesenler/PanelKabugu";
-import { kazanimListesi } from "@/lib/mufredat";
+import { aiAcik, kazanimListesi } from "@/lib/mufredat";
 import { sunucuIstemcisi } from "@/lib/supabase";
 import { paneliKoru } from "@/lib/yetki";
 import { SoruEditoru } from "../SoruEditoru";
@@ -22,7 +22,7 @@ export default async function SoruDuzenle({ params }: { params: Promise<{ id: st
   };
   return (
     <PanelKabugu baslik="Soruyu düzenle" panel="ogretmen" aktif="/ogretmen/sorular" yol={<><a href="/ogretmen/sorular">Soru arşivim</a> › Düzenle</>}>
-      <div className="kart genis"><SoruEditoru kazanimlar={await kazanimListesi()} ilk={ilk} /></div>
+      <div className="kart genis"><SoruEditoru aiAcik={await aiAcik()} kazanimlar={await kazanimListesi()} ilk={ilk} /></div>
     </PanelKabugu>
   );
 }

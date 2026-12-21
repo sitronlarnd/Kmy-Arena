@@ -1,139 +1,88 @@
 import "server-only";
-import { dogruSikSec, soruTipiSec, soruUret, type HatSonucu, type UretimIstegi } from "@kmy/ai";
-import { HAVUZ_AYARLARI, sinirla, type Sik } from "@kmy/shared";
-import { aiAyarlari, mufredatGetir, type MufredatKazanimi } from "./ayarlar";
-import { kmyai, kmyaiErisilebilir } from "./kmyai";
+import { createHash, randomInt } from "node:crypto";
+import { HAVUZ_AYARLARI, sinirla, type SoruKaynagi } from "@kmy/shared";
+import { DEMO_SORULAR } from "@kmy/shared/demo";
+import { sablondanUret, sablonZorlugu, type UretilenSoru } from "@kmy/shared/sablon";
+import { mufredatGetir, type MufredatKazanimi } from "./ayarlar";
 import { servisIstemcisi } from "./supabase";
 
-export interface DoldurmaRaporu {
-  kazanimKodu: string;
-  bant: number;
-  istenen: number;
-  dogrulanan: number;
-  reddedilen: number;
-  atlandi?: string;
-  nedenler: Record<string, number>;
-  ornekRedler: string[];
-  sureMs: number;
-  soruSureleriMs: number[];
-}
-
-/** Bandın zorluk aralığı: 1 → 1-2, 2 → 3-4, … */
-function banttanZorluk(bant: number, i: number): number {
-  return sinirla(bant * 2 - 1 + (i % 2), 1, 10);
-}
-
-async function harfSayaclari(kazanimId: string): Promise<Partial<Record<Sik, number>>> {
-  const { data } = await servisIstemcisi().from("soru").select("dogru").eq("kazanim_id", kazanimId).eq("durum", "dogrulandi").limit(1000);
-  const sayac: Partial<Record<Sik, number>> = {};
-  for (const r of data ?? []) sayac[r.dogru as Sik] = (sayac[r.dogru as Sik] ?? 0) + 1;
-  return sayac;
-}
-
-async function oncekiOzetler(kazanimId: string): Promise<string[]> {
-  const { data } = await servisIstemcisi()
-    .from("soru")
-    .select("govde_md")
-    .eq("kazanim_id", kazanimId)
-    .eq("durum", "dogrulandi")
-    .order("olusturma", { ascending: false })
-    .limit(12);
-  return (data ?? []).map((r) => String(r.govde_md).replace(/\s+/g, " ").slice(0, 110));
-}
-
-async function kaydet(k: MufredatKazanimi, r: HatSonucu, promptSurumu: string): Promise<void> {
-  if (!r.soru) return;
-  const s = r.soru;
-  const { error } = await servisIstemcisi().from("soru").insert({
-    kaynak: "ai",
-    kazanim_id: k.id,
-    sinav_turu: k.sinav,
-    soru_tipi: s.soruTipi,
-    zorluk: sinirla(s.zorluk, 1, 10),
-    tahmini_sure_sn: sinirla(s.tahminiSureSn, 10, 400),
-    govde_md: s.govdeMd,
-    gorsel: null,
-    siklar: s.siklar,
-    dogru: s.dogru,
-    cozum_adimlari: s.cozumAdimlari,
-    celdirici_notlari: s.celdiriciNotlari,
-    ipuclari: s.ipuclari.slice(0, 3),
-    prompt_surumu: promptSurumu,
-    uretici_model: r.uretimModeli,
-    dogrulayici_model: r.dogrulayiciModeli,
-    durum: r.durum,
-    red_nedeni: r.durum === "reddedildi" ? `${r.asama}: ${r.redNedeni}`.slice(0, 1000) : null,
-  });
-  if (error) console.error("soru kaydedilemedi", error.message);
-}
-
 /**
- * Bir (kazanım, bant) için `adet` doğrulanmış soru hedefiyle üretir.
- * Aynı anda tek üretici (veritabanı kilidi). Eşzamanlılık: 2 soru paralel
- * (KMYAI hız sınırı; ayrıca örnek başına toplam 4 istek sınırı var).
- * `butceMs` dolunca yeni soru başlatmaz.
+ * Yapay zekâsız soru havuzu. Sorular kod tabanlı şablonlardan üretilir (milisaniyeler,
+ * dış API çağrısı yok) ve elle yazılmış bankayla tamamlanır. Tekrarı veritabanındaki
+ * tekil `imza` dizini engeller.
  */
-export async function havuzuDoldur(kazanimId: string, bant: number, adet: number, butceMs = 240_000): Promise<DoldurmaRaporu> {
-  const bas = Date.now();
-  const m = await mufredatGetir();
-  const k = m.kazanimlar.get(kazanimId);
-  const rapor: DoldurmaRaporu = {
-    kazanimKodu: k?.kod ?? kazanimId, bant, istenen: adet, dogrulanan: 0, reddedilen: 0, nedenler: {}, ornekRedler: [], sureMs: 0, soruSureleriMs: [],
-  };
-  const bitir = (atlandi?: string) => ({ ...rapor, ...(atlandi ? { atlandi } : {}), sureMs: Date.now() - bas });
-  if (!k) return bitir("kazanım yok");
-  const ayar = await aiAyarlari();
-  if (ayar.yedekMod) return bitir("yedek mod");
-  if (ayar.durdurulan.has("soru_uretim")) return bitir("üretim durduruldu");
-  const istemci = kmyai();
-  if (!istemci) return bitir("KMYAI anahtarı yok");
-  if (!kmyaiErisilebilir()) return bitir("KMYAI erişilemiyor");
+export const SABLON_SURUMU = "sablon-v1";
 
-  const s = servisIstemcisi();
-  const kilitSn = Math.ceil(butceMs / 1000) + 30;
-  const { data: kilit } = await s.rpc("sistem_uretim_kilidi_al", { p_kazanim: kazanimId, p_bant: bant, p_saniye: kilitSn });
-  if (kilit !== true) return bitir("başka üretim sürüyor");
+export const imzaOzeti = (imza: string): string => createHash("sha256").update(imza).digest("hex").slice(0, 40);
 
-  try {
-    const [sayac, ozetler] = await Promise.all([harfSayaclari(kazanimId), oncekiOzetler(kazanimId)]);
-    let siradaki = 0;
-    let deneme = 0;
-    const maxDeneme = adet * 3; // atılma oranı yüksek olsa da sonsuz döngü yok
-    const isci = async () => {
-      while (rapor.dogrulanan < adet && deneme < maxDeneme && Date.now() - bas < butceMs - 45_000 && kmyaiErisilebilir()) {
-        const i = siradaki++;
-        deneme++;
-        const zorluk = banttanZorluk(bant, i);
-        const dogruSik = dogruSikSec(k.sinav, sayac);
-        sayac[dogruSik] = (sayac[dogruSik] ?? 0) + 1;
-        const istek: UretimIstegi = {
-          kazanimKodu: k.kod, kazanimAciklama: k.aciklama, dersKodu: k.dersKod, dersAd: k.dersAd, sinifDuzeyi: k.sinifDuzeyi,
-          sinav: k.sinav, hedefZorluk: zorluk, soruTipi: soruTipiSec(zorluk, k.soruTipiAgirliklari), dogruSik, oncekiOzetler: ozetler,
-        };
-        const r = await soruUret(
-          { istemci, uretimAyari: ayar.gorevler.soru_uretim, dogrulamaAyari: ayar.gorevler.soru_dogrulama, uretimPromptu: ayar.promptlar.soru_uretim, dogrulamaPromptu: ayar.promptlar.soru_dogrulama },
-          istek,
-        );
-        rapor.soruSureleriMs.push(r.sureMs);
-        await kaydet(k, r, ayar.promptlar.soru_uretim.surum);
-        if (r.durum === "dogrulandi") {
-          rapor.dogrulanan++;
-          ozetler.unshift(r.soru.govdeMd.replace(/\s+/g, " ").slice(0, 110));
-        } else {
-          rapor.reddedilen++;
-          rapor.nedenler[r.asama] = (rapor.nedenler[r.asama] ?? 0) + 1;
-          if (rapor.ornekRedler.length < 5) rapor.ornekRedler.push(`${r.asama}: ${r.redNedeni}`.slice(0, 200));
-        }
-      }
-    };
-    await isci(); // tek tek: KMYAI'ye aynı anda tek istek
-  } finally {
-    await s.rpc("sistem_uretim_kilidi_birak", { p_kazanim: kazanimId, p_bant: bant, p_uretilen: rapor.dogrulanan, p_reddedilen: rapor.reddedilen });
-  }
-  return bitir();
+export interface SoruKaydi {
+  kaynak: SoruKaynagi;
+  kazanim_id: string;
+  imza: string;
+  [alan: string]: unknown;
 }
 
-/** Öğrenci soru isterken stok azsa kaç soru üretilecek. */
-export function arkaPlanIhtiyaci(bantStok: number): number {
-  return Math.max(0, HAVUZ_AYARLARI.ogrenciMinStok - bantStok);
+export function sorudanKayit(k: MufredatKazanimi, q: UretilenSoru): SoruKaydi {
+  return {
+    kaynak: "sablon", kazanim_id: k.id, sinav_turu: k.sinav, soru_tipi: q.tip, zorluk: sinirla(q.zorluk, 1, 10), tahmini_sure_sn: q.sureSn,
+    govde_md: q.govde, siklar: q.siklar, dogru: q.dogru, cozum_adimlari: q.cozum, celdirici_notlari: q.celdirici, ipuclari: q.ipucu,
+    prompt_surumu: SABLON_SURUMU, durum: "dogrulandi", imza: imzaOzeti(q.imza),
+  };
+}
+
+/** Bankadaki (elle yazılmış) sorular; kazanımı müfredatta olmayanlar atlanır. */
+export async function bankaKayitlari(): Promise<SoruKaydi[]> {
+  const m = await mufredatGetir();
+  return DEMO_SORULAR.flatMap((q) => {
+    const k = m.kodla.get(q.kod);
+    if (!k) return [];
+    return [{
+      kaynak: "banka" as const, kazanim_id: k.id, sinav_turu: k.sinav, soru_tipi: q.tip === "kavram" ? "yorum" : q.tip, zorluk: q.zorluk,
+      tahmini_sure_sn: q.sureSn, govde_md: q.govde, siklar: q.siklar, dogru: q.dogru, cozum_adimlari: q.cozum, celdirici_notlari: q.celdirici,
+      ipuclari: q.ipucu, prompt_surumu: "banka-v1", durum: "dogrulandi", imza: imzaOzeti(`${q.kod}|${q.govde}`),
+    }];
+  });
+}
+
+/** Tekrarları eleyerek toplu yazar; eklenen soru sayısını döner. */
+export async function sorulariYaz(kayitlar: readonly SoruKaydi[]): Promise<number> {
+  let eklenen = 0;
+  for (let i = 0; i < kayitlar.length; i += 400) {
+    const { data, error } = await servisIstemcisi().rpc("sistem_soru_ekle", { p: kayitlar.slice(i, i + 400) });
+    if (error) throw error;
+    eklenen += Number(data ?? 0);
+  }
+  return eklenen;
+}
+
+/** (kazanım, zorluk) için en çok `adet` yeni soru üretip yazar. Tablosu tükenen kazanımda 0 dönebilir. */
+export async function havuzuDoldur(kazanimId: string, zorluk: number, adet: number): Promise<number> {
+  const k = (await mufredatGetir()).kazanimlar.get(kazanimId);
+  if (!k || adet <= 0) return 0;
+  // Var olanlarla çakışanları veritabanı eler; bu yüzden biraz fazla üretilir
+  const uretilen = sablondanUret(k.kod, k.sinav, zorluk, adet * 3, randomInt(2 ** 31));
+  return sorulariYaz(uretilen.map((q) => sorudanKayit(k, q)));
+}
+
+/** Öğrencinin bu kazanım ve zorluk çevresinde görmediği soru sayısı ve eksiği tamamlayan iş. */
+export async function ogrenciStogu(kullaniciId: string, kazanimId: string, hedef: number): Promise<{ stok: number; tamamla: () => Promise<number> }> {
+  const k = (await mufredatGetir()).kazanimlar.get(kazanimId);
+  const zorluk = k ? sablonZorlugu(k.kod, hedef) : hedef;
+  const { data, error } = await servisIstemcisi().rpc("sistem_ogrenci_stok", { p_kullanici: kullaniciId, p_kazanim: kazanimId, p_zorluk: zorluk });
+  if (error) throw error;
+  const stok = Number(data ?? 0);
+  return { stok, tamamla: () => havuzuDoldur(kazanimId, zorluk, HAVUZ_AYARLARI.ogrenciMinStok - stok) };
+}
+
+/** Derste düelloya uygun taze soru azsa, dersin rastgele kazanımlarından tamamlar. */
+export async function derseDoldur(dersId: string, zorluk: number, enAz: number): Promise<number> {
+  const { data, error } = await servisIstemcisi().rpc("sistem_ders_taze", { p_ders: dersId });
+  if (error) throw error;
+  const eksik = enAz - Number(data ?? 0);
+  if (eksik <= 0) return 0;
+  const m = await mufredatGetir();
+  const liste = [...(m.derseGore.get(dersId) ?? [])].sort(() => Math.random() - 0.5).slice(0, 8);
+  const pay = Math.ceil(eksik / Math.max(1, liste.length)) + 1;
+  const kayitlar = liste.flatMap((k) => sablondanUret(k.kod, k.sinav, zorluk, pay * 2, randomInt(2 ** 31)).map((q) => sorudanKayit(k, q)));
+  return sorulariYaz(kayitlar);
 }

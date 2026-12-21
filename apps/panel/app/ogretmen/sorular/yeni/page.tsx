@@ -1,5 +1,5 @@
 import { PanelKabugu } from "@/bilesenler/PanelKabugu";
-import { kazanimListesi } from "@/lib/mufredat";
+import { aiAcik, kazanimListesi } from "@/lib/mufredat";
 import { paneliKoru } from "@/lib/yetki";
 import { SoruEditoru } from "../SoruEditoru";
 
@@ -10,7 +10,7 @@ export default async function YeniSoru() {
   await paneliKoru("ogretmen");
   return (
     <PanelKabugu baslik="Soru ekle" panel="ogretmen" aktif="/ogretmen/sorular" yol={<><a href="/ogretmen/sorular">Soru arşivim</a> › Yeni</>}>
-      <div className="kart genis"><SoruEditoru kazanimlar={await kazanimListesi()} /></div>
+      <div className="kart genis"><SoruEditoru aiAcik={await aiAcik()} kazanimlar={await kazanimListesi()} /></div>
     </PanelKabugu>
   );
 }

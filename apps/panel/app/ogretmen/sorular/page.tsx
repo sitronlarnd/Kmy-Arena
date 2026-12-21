@@ -9,10 +9,9 @@ import { servis } from "@/lib/servis";
 import { sunucuIstemcisi } from "@/lib/supabase";
 import { paneliKoru } from "@/lib/yetki";
 import { Arsiv, type ArsivSatiri } from "./Arsiv";
-import { aiUret } from "./eylemler";
+import { sablondanUret, soruYukle } from "./eylemler";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 300;
 
 export default async function Sorular() {
   await paneliKoru("ogretmen");
@@ -35,14 +34,21 @@ export default async function Sorular() {
   return (
     <PanelKabugu baslik="Soru arşivim" panel="ogretmen" aktif="/ogretmen/sorular" sag={<a className="dugme" href="/ogretmen/sorular/yeni">+ Soru ekle</a>}
       yol="Arşiv soruları öğrencinin günlük akışına girmez; yalnız ödev, sınıf turnuvası ve canlı yarışmada kullanılır.">
-      <Kart genis baslik="AI ile soru ürettir" aciklama="Kazanım ve zorluk seçin; AI üretir, ikinci bir model doğrular. Kontrolü geçen sorular onayınıza düşer (1-2 dk sürebilir).">
-        <KayitFormu eylem={aiUret} dugme="Üret">
+      <Kart genis baslik="Kazanımdan soru hazırla" aciklama="Kazanım ve zorluk seçin; şıkları ve çözümüyle farklı sorular anında hazırlanıp onayınıza düşer.">
+        <KayitFormu eylem={sablondanUret} dugme="Hazırla">
           <KazanimSec liste={kazanimlar} />
           <label className="kucuk soluk">Zorluk <input name="zorluk" type="number" min={1} max={10} defaultValue={5} className="alan" style={{ width: 70 }} /></label>
-          <label className="kucuk soluk">Adet <input name="adet" type="number" min={1} max={5} defaultValue={3} className="alan" style={{ width: 70 }} /></label>
+          <label className="kucuk soluk">Adet <input name="adet" type="number" min={1} max={20} defaultValue={5} className="alan" style={{ width: 70 }} /></label>
         </KayitFormu>
       </Kart>
-      <Kart genis baslik={`Sorular (${satirlar.length})`} aciklama={bekleyen ? `${bekleyen} AI sorusu onayınızı bekliyor.` : "Soruları seçip ödev olarak verebilir ya da canlı yarışma başlatabilirsiniz."}>
+      <Kart genis baslik="Excel'den toplu yükle" aciklama="Kendi sorularınızı kazanım koduyla yükleyin; matematik ifadeleri $x^2$ biçiminde yazılabilir.">
+        <KayitFormu eylem={soruYukle} dugme="Yükle" dosya>
+          <input type="file" name="dosya" accept=".xlsx,.csv" required className="alan" aria-label="Soru dosyası" />
+          <label style={{ display: "flex", alignItems: "center" }}><input type="checkbox" name="paylas" style={{ minHeight: 0 }} /> Dershanedeki öğretmenlerle paylaş</label>
+          <a className="kucuk" href="/ogretmen/sorular/sablon">Örnek dosyayı indir</a>
+        </KayitFormu>
+      </Kart>
+      <Kart genis baslik={`Sorular (${satirlar.length})`} aciklama={bekleyen ? `${bekleyen} soru onayınızı bekliyor.` : "Soruları seçip ödev olarak verebilir ya da canlı yarışma başlatabilirsiniz."}>
         <Arsiv satirlar={satirlar} siniflar={sl} />
       </Kart>
     </PanelKabugu>

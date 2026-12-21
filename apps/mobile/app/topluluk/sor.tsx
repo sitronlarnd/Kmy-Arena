@@ -8,12 +8,14 @@ import { Ekran } from "@/bilesenler/Ekran";
 import { Cip, Dugme, Kart, Metin } from "@/bilesenler/ui";
 import { api, ApiHatasi } from "@/lib/api";
 import { gorselSec } from "@/lib/gorsel";
+import { useOturum } from "@/lib/oturum";
 import { useMufredat } from "@/lib/sorgular";
 import { BOYUT, useTema, yazi } from "@/lib/tema";
 
 export default function ToplulukSor() {
   const tema = useTema();
   const qc = useQueryClient();
+  const gorselAcik = useOturum((s) => s.ozellikler.ai === true);
   const dersler = useMufredat().data ?? [];
   const [dersId, setDersId] = useState<string | null>(null);
   const [metin, setMetin] = useState("");
@@ -60,7 +62,7 @@ export default function ToplulukSor() {
             <Image source={{ uri: gorsel.uri }} style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: 16 }} resizeMode="cover" accessibilityLabel={t("fotograf.secilen")} />
             <Dugme kucuk tur="hayalet" ikon={Trash2} baslik={t("topluluk.fotografKaldir")} onPress={() => setGorsel(null)} />
           </View>
-        ) : (
+        ) : gorselAcik && (
           <Dugme tur="ikincil" ikon={ImagePlus} baslik={t("topluluk.fotografEkle")} onPress={() => void gorselSec("galeri").then((g) => g && setGorsel(g))} />
         )}
         <Metin tur="etiket" soluk>{t("topluluk.kimGorsun")}</Metin>

@@ -44,7 +44,7 @@ function videoSuresi(dosya: File): Promise<number> {
   });
 }
 
-export function SoruEditoru({ kazanimlar, ilk }: { kazanimlar: KazanimSecenek[]; ilk?: SoruGirdisi }) {
+export function SoruEditoru({ kazanimlar, ilk, aiAcik }: { aiAcik: boolean; kazanimlar: KazanimSecenek[]; ilk?: SoruGirdisi }) {
   const router = useRouter();
   const [g, setG] = useState<SoruGirdisi>(ilk ?? { kazanimId: "", govde: "", siklar: { A: "", B: "", C: "", D: "" }, dogru: "A", zorluk: 5, tip: "islem", cozumAdimlari: [""], paylasim: "kendim", cozum: null });
   const [mesaj, setMesaj] = useState<{ tamam?: string; hata?: string }>({});
@@ -96,7 +96,7 @@ export function SoruEditoru({ kazanimlar, ilk }: { kazanimlar: KazanimSecenek[];
 
   return (
     <div className="editor">
-      <div className="kart genis" style={{ display: "grid", gap: 10 }}>
+      {aiAcik && <div className="kart genis" style={{ display: "grid", gap: 10 }}>
         <b>Fotoğraftan veya PDF'den oku</b>
         <p className="soluk kucuk">Sorunun fotoğrafını ya da PDF'i yükleyin; AI metni, şıkları ve kazanımı doldurur, siz kontrol edip düzeltirsiniz. Görselde yüz veya kişisel bilgi olmasın.</p>
         <div className="form">
@@ -104,7 +104,7 @@ export function SoruEditoru({ kazanimlar, ilk }: { kazanimlar: KazanimSecenek[];
           <label>PDF sayfası<input type="number" min={1} value={sayfa} onChange={(e) => setSayfa(Number(e.target.value) || 1)} className="alan" style={{ width: 80 }} /></label>
           {okuyor && <span className="bilgi">Okunuyor… (20-40 sn)</span>}
         </div>
-      </div>
+      </div>}
       <div className="izgara-form">
         <label className="tam">Kazanım<KazanimSec liste={kazanimlar} deger={g.kazanimId} onDegis={(v) => ayarla({ kazanimId: v })} /></label>
         <label>Soru tipi<select className="alan" value={g.tip} onChange={(e) => ayarla({ tip: e.target.value })}>{Object.entries(TIPLER).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select></label>

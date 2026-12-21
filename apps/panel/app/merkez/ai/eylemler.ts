@@ -2,6 +2,9 @@
 
 import { AI_GOREVLERI } from "@kmy/ai";
 import { revalidatePath } from "next/cache";
+import type { KayitSonucu } from "@/app/dershane/kayit/eylemler";
+import { hataMetni } from "@/lib/panel";
+import { soruTablosuOku } from "@/lib/soru-tablosu";
 import { denetle, servis } from "@/lib/servis";
 import { merkezYetkisi } from "@/lib/yetki";
 
@@ -92,4 +95,24 @@ export async function acilDurum(form: FormData): Promise<void> {
   if (error) throw new Error(error.message);
   await denetle(kullanici, "ai.acil_durum", "uygulama_ayari", { yedekMod, durdurulan });
   revalidatePath("/merkez/ai");
+}
+
+/** Ortak havuza elle hazırlanmış soru: bütün dershanelerin öğrencileri görür. */
+export async function bankaYukle(_o: KayitSonucu, f: FormData): Promise<KayitSonucu> {
+  try {
+    const k = await merkezYetkisi("merkez.ai_yonet");
+    const dosya = f.get("dosya");
+    if (!(dosya instanceof File) || dosya.size === 0) return { hata: "Dosya seçin." };
+    if (f.get("hak") !== "on") return { hata: "Soruların yayın hakkının size ait olduğunu onaylayın." };
+    const { sorular, hatalar } = await soruTablosuOku(dosya);
+    let eklenen = 0;
+    for (let i = 0; i < sorular.length; i += 400) {
+      const { data, error } = await servis().rpc("sistem_soru_ekle", { p: sorular.slice(i, i + 400).map((x) => ({ ...x, kaynak: "banka", prompt_surumu: "yukleme", durum: "dogrulandi" })) });
+      if (error) throw error;
+      eklenen += Number(data ?? 0);
+    }
+    await denetle(k, "soru.banka_yukle", "soru", { eklenen, hatali: hatalar.length });
+    revalidatePath("/merkez/ai");
+    return { tamam: `${eklenen} soru havuza eklendi.${sorular.length > eklenen ? ` ${sorular.length - eklenen} soru zaten vardı.` : ""}`, hatalar };
+  } catch (e) { return { hata: hataMetni(e) }; }
 }

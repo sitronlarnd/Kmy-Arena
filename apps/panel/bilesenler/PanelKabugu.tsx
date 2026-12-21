@@ -42,7 +42,7 @@ const MENU: Record<PanelAdi, Array<{ yol: string; ad: string; ikon: string } | {
   merkez: [
     { bolum: "Merkez" },
     { yol: "/merkez", ad: "Genel bakış", ikon: "◎" },
-    { yol: "/merkez/ai", ad: "AI Merkezi", ikon: "✦" },
+    { yol: "/merkez/ai", ad: "Soru havuzu ve AI", ikon: "✦" },
     { yol: "/merkez/bayraklar", ad: "Özellik bayrakları", ikon: "⚑" },
     { yol: "/merkez/sistem", ad: "Sistem ve sürüm", ikon: "⚙" },
     { bolum: "Dershaneler" },
@@ -56,6 +56,7 @@ const MENU: Record<PanelAdi, Array<{ yol: string; ad: string; ikon: string } | {
     { yol: "/merkez/takvim", ad: "Etkinlik takvimi", ikon: "◷" },
     { yol: "/merkez/moderasyon", ad: "Moderasyon", ikon: "⚐" },
     { bolum: "Satış ve finans" },
+    { yol: "/merkez/tanitim", ad: "Tanıtım e-postası", ikon: "➤" },
     { yol: "/merkez/teklifler", ad: "Teklifler ve pilotlar", ikon: "✆" },
     { yol: "/merkez/finans", ad: "Faturalar", ikon: "₺" },
     { bolum: "Yönetim" },

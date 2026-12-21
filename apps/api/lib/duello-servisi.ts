@@ -13,7 +13,7 @@ import {
 } from "@kmy/shared";
 import { after } from "next/server";
 import { mufredatGetir, oyunAyarlari } from "./ayarlar";
-import { havuzuDoldur } from "./havuz";
+import { derseDoldur } from "./havuz";
 import { IstemciHatasi } from "./http";
 import type { Kullanici } from "./kimlik";
 import { ortam } from "./ortam";
@@ -74,20 +74,16 @@ async function dersTheta(kullaniciId: string, dersId: string): Promise<number> {
 
 interface SoruOzeti { id: string; zorluk: number; olculmus_zorluk: number | null; tahmini_sure_sn: number; dogru: string }
 
-/** 5 soru seçer; havuz yetmezse arka planda üretimi tetikler ve hata verir. */
+/** 5 soru seçer; taze soru azsa önce şablondan tamamlar. */
 async function sorularSec(a: string, b: string | null, dersId: string, theta: number): Promise<SoruOzeti[]> {
   const a_ = await oyunAyarlari();
   const hedef = Math.round(puandanZorluga(hedefPuan(theta, a_.duello.hedefBasari), a_));
   const s = servisIstemcisi();
+  await derseDoldur(dersId, hedef, a_.duello.soruSayisi * 4);
   const { data, error } = await s.rpc("sistem_duello_sorulari", { p_a: a, p_b: b, p_ders: dersId, p_hedef: hedef, p_adet: a_.duello.soruSayisi });
   if (error) throw error;
   const idler = (data ?? []) as string[];
-  if (idler.length < a_.duello.soruSayisi) {
-    const m = await mufredatGetir();
-    const kz = (m.derseGore.get(dersId) ?? [])[0];
-    if (kz) after(() => havuzuDoldur(kz.id, Math.ceil(hedef / 2), 3).then(() => undefined).catch(() => undefined));
-    throw new IstemciHatasi("duello.soruYok", 409);
-  }
+  if (idler.length < a_.duello.soruSayisi) throw new IstemciHatasi("duello.soruYok", 409);
   const { data: sorular } = await s.from("soru").select("id, zorluk, olculmus_zorluk, tahmini_sure_sn, dogru").in("id", idler);
   const harita = new Map(((sorular ?? []) as SoruOzeti[]).map((x) => [x.id, x]));
   return idler.map((id) => harita.get(id)).filter((x): x is SoruOzeti => Boolean(x));

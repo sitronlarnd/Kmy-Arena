@@ -1,15 +1,16 @@
 import "server-only";
-import { dogruSikSec, FOTO_COZUM_V1, GORSEL_OKUMA_V1, jsonAyikla, soruTipiSec, soruUret, type UretimIstegi } from "@kmy/ai";
+import { randomInt } from "node:crypto";
+import { FOTO_COZUM_V1, GORSEL_OKUMA_V1, jsonAyikla } from "@kmy/ai";
 import { SIKLAR, sinirla, type Sik } from "@kmy/shared";
+import { sablondanUret } from "@kmy/shared/sablon";
 import { aiAyarlari, mufredatGetir } from "./ayarlar";
+import { sorudanKayit } from "./havuz";
 import { IstemciHatasi } from "./http";
 import { kmyai, kmyaiErisilebilir } from "./kmyai";
 import { servisIstemcisi } from "./supabase";
 
-/** Öğretmen araçları: AI ile ödev/turnuva sorusu ürettirme (onaya düşer) ve fotoğraftan soru okuma. */
+/** Öğretmen araçları: şablondan ödev/turnuva sorusu üretme (onaya düşer) ve fotoğraftan soru okuma. */
 export interface Ogretmen { id: string; dershaneId: string }
-
-const GUNLUK_URETIM = 60;
 
 export async function ogretmenGetir(kullaniciId: string, yetki: "soru.ai_uret" | "soru.yukle"): Promise<Ogretmen> {
   const s = servisIstemcisi();
@@ -27,48 +28,23 @@ function aiHazir() {
   return istemci;
 }
 
-export async function soruUrettir(o: Ogretmen, g: { kazanimId: string; zorluk: number; adet: number }): Promise<{ uretilen: number; reddedilen: number; idler: string[] }> {
-  const istemci = aiHazir();
-  const ayar = await aiAyarlari();
-  if (ayar.yedekMod || ayar.durdurulan.has("soru_uretim")) throw new IstemciHatasi("asistan.mesgul", 503);
-  const m = await mufredatGetir();
-  const k = m.kazanimlar.get(g.kazanimId);
+/** Şablondan soru: yapay zekâ kullanmaz; sorular öğretmenin onayına düşer. */
+export async function soruUrettir(o: Ogretmen, g: { kazanimId: string; zorluk: number; adet: number }): Promise<{ uretilen: number }> {
+  const k = (await mufredatGetir()).kazanimlar.get(g.kazanimId);
   if (!k) throw new IstemciHatasi("soru.kazanimYok", 404);
   const s = servisIstemcisi();
-  const bugun = new Date(); bugun.setUTCHours(0, 0, 0, 0);
-  const { count } = await s.from("soru").select("id", { count: "exact", head: true }).eq("ogretmen_id", o.id).not("uretici_model", "is", null).gte("olusturma", bugun.toISOString());
-  const adet = sinirla(Math.round(g.adet), 1, 5);
-  if ((count ?? 0) + adet > GUNLUK_URETIM) throw new IstemciHatasi("ogretmen.gunlukSinir", 429);
-  const zorluk = sinirla(Math.round(g.zorluk), 1, 10);
-  const sayac: Partial<Record<Sik, number>> = {};
-  const ozetler: string[] = [];
-  const idler: string[] = [];
-  let reddedilen = 0;
-  for (let i = 0; i < adet * 2 && idler.length < adet; i++) {
-    const dogruSik = dogruSikSec(k.sinav, sayac);
-    sayac[dogruSik] = (sayac[dogruSik] ?? 0) + 1;
-    const istek: UretimIstegi = {
-      kazanimKodu: k.kod, kazanimAciklama: k.aciklama, dersKodu: k.dersKod, dersAd: k.dersAd, sinifDuzeyi: k.sinifDuzeyi,
-      sinav: k.sinav, hedefZorluk: zorluk, soruTipi: soruTipiSec(zorluk, k.soruTipiAgirliklari), dogruSik, oncekiOzetler: ozetler,
-    };
-    const r = await soruUret(
-      { istemci, uretimAyari: ayar.gorevler.soru_uretim, dogrulamaAyari: ayar.gorevler.soru_dogrulama, uretimPromptu: ayar.promptlar.soru_uretim, dogrulamaPromptu: ayar.promptlar.soru_dogrulama },
-      istek,
-    );
-    if (r.durum !== "dogrulandi") { reddedilen++; continue; }
-    const x = r.soru;
-    ozetler.unshift(x.govdeMd.replace(/\s+/g, " ").slice(0, 110));
-    const { data, error } = await s.from("soru").insert({
-      kaynak: "ogretmen", dershane_id: o.dershaneId, ogretmen_id: o.id, kazanim_id: k.id, sinav_turu: k.sinav, soru_tipi: x.soruTipi,
-      zorluk: sinirla(x.zorluk, 1, 10), tahmini_sure_sn: sinirla(x.tahminiSureSn, 10, 400), govde_md: x.govdeMd, siklar: x.siklar, dogru: x.dogru,
-      cozum_adimlari: x.cozumAdimlari, celdirici_notlari: x.celdiriciNotlari, ipuclari: x.ipuclari.slice(0, 3),
-      prompt_surumu: ayar.promptlar.soru_uretim.surum, uretici_model: r.uretimModeli, dogrulayici_model: r.dogrulayiciModeli,
-      durum: "uretildi", paylasim: "kendim",
-    }).select("id").single();
-    if (error) throw error;
-    idler.push(data.id as string);
-  }
-  return { uretilen: idler.length, reddedilen, idler };
+  const { data: eski } = await s.from("soru").select("imza").eq("ogretmen_id", o.id).eq("kazanim_id", k.id).not("imza", "is", null).limit(1000);
+  const gorulen = new Set((eski ?? []).map((x) => x.imza as string));
+  const adet = sinirla(Math.round(g.adet), 1, 20);
+  const kayitlar = sablondanUret(k.kod, k.sinav, sinirla(Math.round(g.zorluk), 1, 10), Math.min(200, gorulen.size + adet * 2), randomInt(2 ** 31))
+    .map((q) => sorudanKayit(k, q))
+    .filter((x) => !gorulen.has(x.imza))
+    .slice(0, adet)
+    .map((x) => ({ ...x, kaynak: "ogretmen", dershane_id: o.dershaneId, ogretmen_id: o.id, durum: "uretildi", paylasim: "kendim" }));
+  if (kayitlar.length === 0) return { uretilen: 0 };
+  const { error } = await s.from("soru").insert(kayitlar);
+  if (error) throw error;
+  return { uretilen: kayitlar.length };
 }
 
 /** Fotoğraf / PDF sayfası görüntüsünden soru metni, şıklar ve kazanım önerisi (kaydetmez; öğretmen düzeltip kaydeder). */
