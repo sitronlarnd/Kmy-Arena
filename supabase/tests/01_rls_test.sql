@@ -1291,6 +1291,28 @@ do $$ begin
 end $$;
 rollback;
 
+-- ── 0031–0032 · Gelişim ekranı ve panel düzeltmeleri ──
+begin;
+insert into public.cevap (dershane_id, kullanici_id, soru_id, kazanim_id, baglam, secilen, dogru_mu, sure_ms)
+select k.dershane_id, k.id, q.id, q.kazanim_id, 'antrenman', 'A', true, 20000
+from public.kullanici k cross join lateral (select id, kazanim_id from public.soru where durum = 'dogrulandi' limit 3) q
+where k.id = (select id from auth.users where email = 'ogrenci01@demo.kmyarena.demo');
+select test.oturum('ogrenci01@demo.kmyarena.demo');
+set local role authenticated;
+do $$
+declare g jsonb := public.gelisimim();
+begin
+  perform test.dogrula(g ? 'haftalar' and g ? 'takvim' and g ? 'dersler' and g ? 'denemeler', 'gelişim alanları eksik');
+  begin
+    perform public.gelisimim((select app.sabit_uuid('yok')));
+    raise exception 'TEST BAŞARISIZ: öğrenci başkasının gelişimini okudu';
+  exception when others then
+    if sqlerrm like 'TEST BAŞARISIZ%' then raise; end if;
+  end;
+  perform test.dogrula(app.gorunen_ad(auth.uid()) = (select takma_ad::text from public.kullanici where id = auth.uid()), 'öğrenci kendini takma adıyla görmüyor');
+end $$;
+rollback;
+
 \echo '✔ Tüm veritabanı testleri geçti'
 
 

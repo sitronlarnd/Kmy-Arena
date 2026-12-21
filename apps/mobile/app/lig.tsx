@@ -59,7 +59,7 @@ export default function Lig() {
   return (
     <Ekran baslik={t("oyun.lig")}>
       <Stack.Screen options={{ headerShown: false }} />
-      <Kart gradyan={[`${lig.renk}55`, "#141631"]} sira={0}>
+      <Kart gradyan={["#2A2F63", "#141631"]} sira={0}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <Trophy size={44} color={lig.renk} fill={`${lig.renk}55`} />
           <View style={{ flex: 1 }}>
@@ -134,7 +134,7 @@ export default function Lig() {
               </View>
               {yukselen && <ChevronUp size={18} color={tema.dogru} />}
               {dusen && <ChevronDown size={18} color={tema.yanlis} />}
-              <Metin tur="kucuk">{r.puan} XP</Metin>
+              <Metin tur="kucuk">{r.puan.toLocaleString("tr-TR")} XP</Metin>
             </Animated.View>
           );
         })}

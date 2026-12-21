@@ -23,6 +23,7 @@ export default async function Yapi() {
   const sl = (subeler ?? []).filter((x) => gorunur(x.id as string));
   return (
     <PanelKabugu baslik="Şubeler ve sınıflar" panel="dershane" aktif="/dershane/yapi">
+      <div className="ikili">
       {k.tum && (
         <Kart baslik="Şube ekle">
           <KayitFormu eylem={subeKaydet} dugme="Ekle">
@@ -40,6 +41,7 @@ export default async function Yapi() {
           <select name="alan" className="alan" defaultValue=""><option value="">Alan (YKS)</option><option>SAY</option><option>EA</option><option value="SOZ">SÖZ</option><option value="DIL">DİL</option></select>
         </KayitFormu>
       </Kart>
+      </div>
       {sl.map((sb) => {
         const l = (siniflar ?? []).filter((c) => c.sube_id === sb.id);
         return (

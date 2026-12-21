@@ -37,7 +37,14 @@ export const hataMetni = (e: unknown) => {
 
 export function tarih(iso: string | null | undefined, saat = false): string {
   if (!iso) return "—";
-  return new Date(iso).toLocaleString("tr-TR", saat ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short" });
+  const d = new Date(iso);
+  const yil = (x: Date) => x.toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul", year: "numeric" });
+  // Sunucu UTC çalışır; saat dilimi açıkça verilmezse saatler 3 saat geri görünür. Başka yılın tarihinde yıl da yazılır.
+  return d.toLocaleString("tr-TR", {
+    timeZone: "Europe/Istanbul", day: "numeric", month: "short",
+    ...(yil(d) === yil(new Date()) ? {} : { year: "numeric" }),
+    ...(saat ? { hour: "2-digit", minute: "2-digit" } : {}),
+  });
 }
 export function onceKac(iso: string | null | undefined): string {
   if (!iso) return "hiç";
@@ -45,4 +52,13 @@ export function onceKac(iso: string | null | undefined): string {
   if (dk < 60) return `${dk} dk önce`;
   if (dk < 1440) return `${Math.floor(dk / 60)} sa önce`;
   return `${Math.floor(dk / 1440)} gün önce`;
+}
+
+/** İstanbul takvimiyle bugün (YYYY-MM-DD); UTC'ye göre gece yarısından sonra dünü vermesin diye. */
+export function bugunIstanbul(kaydirGun = 0): string {
+  return new Date(Date.now() + kaydirGun * 86400000).toLocaleDateString("sv-SE", { timeZone: "Europe/Istanbul" });
+}
+/** datetime-local alanı saat dilimi taşımaz; girilen saat Türkiye saatidir. */
+export function istanbulZamani(yerel: string): string {
+  return new Date(`${yerel.length === 16 ? `${yerel}:00` : yerel}+03:00`).toISOString();
 }

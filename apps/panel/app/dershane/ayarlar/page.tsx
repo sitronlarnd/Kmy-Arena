@@ -21,6 +21,7 @@ export default async function Ayarlar() {
   };
   return (
     <PanelKabugu baslik="Ayarlar ve duyuru" panel="dershane" aktif="/dershane/ayarlar">
+      <div className="ikili">
       <Kart baslik="Dershane ayarları" aciklama="Merkezin izin verdiği aralıklarda değiştirilebilir. Her değişiklik denetim kaydına yazılır.">
         <div style={{ marginTop: 14 }}>
           <EylemFormu eylem={ayarKaydet} dugme="Kaydet">
@@ -46,6 +47,7 @@ export default async function Ayarlar() {
           </EylemFormu>
         </div>
       </Kart>
+      </div>
     </PanelKabugu>
   );
 }

@@ -33,6 +33,7 @@ export default async function Kayit() {
           <input type="file" name="dosya" accept=".xlsx,.csv" required className="alan" />
         </KayitFormu>
       </Kart>
+      <div className="ikili">
       <Kart baslik="Tek öğrenci ekle">
         <KayitFormu eylem={ogrenciEkle} dugme="Hesap aç">
           <input name="ad" placeholder="Ad" required className="alan" />
@@ -50,6 +51,7 @@ export default async function Kayit() {
           <input name="gun" type="number" min={1} max={365} defaultValue={30} className="alan" style={{ width: 90 }} title="Geçerlilik (gün)" />
         </KayitFormu>
       </Kart>
+      </div>
       <Kart genis baslik="Aktif davet kodları">
         <div className="kaydir">
           <table className="tablo">

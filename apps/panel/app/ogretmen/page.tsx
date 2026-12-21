@@ -1,4 +1,4 @@
-import { Kart, Metrik, PanelKabugu } from "@/bilesenler/PanelKabugu";
+import { Kart, Metrik, Metrikler, PanelKabugu } from "@/bilesenler/PanelKabugu";
 import { panelRpc } from "@/lib/panel";
 import { paneleErisebilir, yetkilerim } from "@/lib/yetki";
 import { redirect } from "next/navigation";
@@ -17,10 +17,12 @@ export default async function Ogretmen() {
   const soru = siniflar.reduce((a, s) => a + s.soru7, 0);
   return (
     <PanelKabugu baslik="Sınıflarım" panel={ogretmen ? "ogretmen" : "dershane"} aktif="/ogretmen">
-      <Metrik deger={siniflar.length} etiket="Sınıf" renk="#7c5cfa" ikon="◧" />
-      <Metrik deger={toplam} etiket="Öğrenci" renk="#3fa9f5" ikon="☺" />
-      <Metrik deger={`%${toplam ? Math.round((aktif / toplam) * 100) : 0}`} etiket="Son 7 gün aktif" renk="#12b76a" ikon="↗" />
-      <Metrik deger={soru.toLocaleString("tr-TR")} etiket="Bu hafta çözülen soru" renk="#ff6a3d" ikon="✓" />
+      <Metrikler sutun={4}>
+        <Metrik deger={siniflar.length} etiket="Sınıf" renk="#7c5cfa" ikon="sinif" />
+        <Metrik deger={toplam} etiket="Öğrenci" renk="#3fa9f5" ikon="kisi" />
+        <Metrik deger={`%${toplam ? Math.round((aktif / toplam) * 100) : 0}`} etiket="Son 7 gün aktif" renk="#12b76a" ikon="artis" />
+        <Metrik deger={soru.toLocaleString("tr-TR")} etiket="Bu hafta çözülen soru" renk="#ff6a3d" ikon="onay" />
+      </Metrikler>
       {siniflar.length === 0 && <Kart genis aciklama="Atandığın sınıf yok. Kurucu panelinden sınıf ataması yapılır." />}
       {siniflar.map((s) => (
         <a key={s.id} href={`/ogretmen/sinif/${s.id}`} className="kart tik">

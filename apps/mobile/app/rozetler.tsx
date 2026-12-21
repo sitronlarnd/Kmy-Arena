@@ -29,9 +29,9 @@ export default function Rozetler() {
               style={{ width: "30%", minWidth: 100, flexGrow: 1, padding: 12, gap: 6, alignItems: "center", borderRadius: 20, borderWidth: 1, borderColor: var_ ? `${OYUN.xp}66` : tema.kenar, backgroundColor: tema.yuzey }}
             >
               <RozetMadalya kod={r.kod} kategori={r.kategori} boyut={64} kilitli={!var_} />
-              <Metin tur="kucuk" ortala numberOfLines={1}>{r.ad}</Metin>
-              <Metin tur="kucuk" soluk ortala numberOfLines={2} stil={{ fontSize: 11 }}>{r.aciklama}</Metin>
-              {r.faz ? <Etiket metin={t("oyun.yakinda")} renk={tema.soluk} /> : <Etiket metin={`+${r.altin}`} renk={OYUN.altinKoyu} ikon={Coins} />}
+              <Metin tur="kucuk" ortala numberOfLines={2}>{r.ad}</Metin>
+              <Metin tur="kucuk" soluk ortala stil={{ fontSize: 11, lineHeight: 15, flexGrow: 1 }}>{r.aciklama}</Metin>
+              {r.faz ? <Etiket metin={t("oyun.yakinda")} renk={tema.soluk} /> : r.altin > 0 && <Etiket metin={`+${r.altin}`} renk={OYUN.altinKoyu} ikon={Coins} />}
             </Animated.View>
           );
         })}

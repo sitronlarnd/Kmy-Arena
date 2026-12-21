@@ -1,6 +1,6 @@
 import { tanitimEpostasi, type TanitimAdimi, type TanitimGonderen } from "@kmy/shared";
 import { KayitDugmesi, KayitFormu } from "@/bilesenler/Kayit";
-import { Kart, Metrik, PanelKabugu } from "@/bilesenler/PanelKabugu";
+import { Kart, Metrik, Metrikler, PanelKabugu } from "@/bilesenler/PanelKabugu";
 import { API_ADRESI } from "@/lib/api";
 import { tarih } from "@/lib/panel";
 import { servis } from "@/lib/servis";
@@ -44,10 +44,12 @@ export default async function Tanitim({ searchParams }: { searchParams: Promise<
     <PanelKabugu baslik="Tanıtım e-postası" panel="merkez" aktif="/merkez/tanitim"
       yol="Dershanelere kişiselleştirilmiş tanıtım dizisi. Yanıt veren, form dolduran ya da listeden çıkan dershaneye sonraki e-posta gitmez."
       sag={<KayitDugmesi key={String(a.aktif)} eylem={gonderimAcKapat.bind(null, !a.aktif)} etiket={a.aktif ? "Gönderimi durdur" : "Gönderimi aç"} tur={a.aktif ? "tehlike" : "dogru"} {...(a.aktif ? {} : { onay: "Gerçek e-posta gidecek, açılsın mı?" })} />}>
-      <Metrik deger={`${bugun} / ${a.gunluk_sinir}`} etiket="Bugün gönderilen / sınır" renk="#7c5cfa" ikon="✉" />
-      <Metrik deger={adet.aday ?? 0} etiket="Sıraya alınmayı bekleyen" renk="#f5a400" ikon="◷" />
-      <Metrik deger={(adet.yanitladi ?? 0) + (adet.donustu ?? 0)} etiket={`Dönüş · oran %${donus}`} renk="#12b76a" ikon="✓" />
-      <Metrik deger={adet.cikti ?? 0} etiket="Listeden çıkan" renk="#e5354f" ikon="⊘" />
+      <Metrikler sutun={4}>
+        <Metrik deger={`${bugun} / ${a.gunluk_sinir}`} etiket="Bugün gönderilen / sınır" renk="#7c5cfa" ikon="mesaj" />
+        <Metrik deger={adet.aday ?? 0} etiket="Sıraya alınmayı bekleyen" renk="#f5a400" ikon="saat" />
+        <Metrik deger={(adet.yanitladi ?? 0) + (adet.donustu ?? 0)} etiket={`Dönüş · oran %${donus}`} renk="#12b76a" ikon="onay" />
+        <Metrik deger={adet.cikti ?? 0} etiket="Listeden çıkan" renk="#e5354f" ikon="engel" />
+      </Metrikler>
 
       {(!a.aktif || !process.env.RESEND_API_KEY || hata.data) && (
         <Kart genis baslik={a.aktif ? "Dikkat" : "Gönderim kapalı"}>

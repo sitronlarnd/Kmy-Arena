@@ -1,6 +1,6 @@
 import { teklifGuncelle } from "@/app/merkez/eylemler";
-import { Kart, Metrik, PanelKabugu } from "@/bilesenler/PanelKabugu";
-import { tarih } from "@/lib/panel";
+import { Kart, Metrik, Metrikler, PanelKabugu } from "@/bilesenler/PanelKabugu";
+import { bugunIstanbul, tarih } from "@/lib/panel";
 import { servis } from "@/lib/servis";
 import { merkezYetkisi, paneliKoru } from "@/lib/yetki";
 
@@ -19,13 +19,15 @@ export default async function Teklifler() {
   const { data } = await servis().from("teklif").select("*").order("olusturma", { ascending: false }).limit(200);
   const l = (data ?? []) as Teklif[];
   const say = (d: string) => l.filter((x) => x.durum === d).length;
-  const bugun = new Date().toISOString().slice(0, 10);
+  const bugun = bugunIstanbul();
   return (
     <PanelKabugu baslik="Teklifler ve pilotlar" panel="merkez" aktif="/merkez/teklifler">
-      <Metrik deger={say("yeni")} etiket="Yeni talep" renk="#f5a400" ikon="✉" />
-      <Metrik deger={say("pilot")} etiket="Pilotta" renk="#7c5cfa" ikon="◎" />
-      <Metrik deger={say("kazanildi")} etiket="Kazanıldı" renk="#12b76a" ikon="✓" />
-      <Metrik deger={l.filter((x) => x.sonraki_adim_tarihi && x.sonraki_adim_tarihi <= bugun && !["kazanildi", "kaybedildi"].includes(x.durum)).length} etiket="Bugün aranacak" renk="#e5354f" ikon="!" />
+      <Metrikler sutun={4}>
+        <Metrik deger={say("yeni")} etiket="Yeni talep" renk="#f5a400" ikon="mesaj" />
+        <Metrik deger={say("pilot")} etiket="Pilotta" renk="#7c5cfa" ikon="genel" />
+        <Metrik deger={say("kazanildi")} etiket="Kazanıldı" renk="#12b76a" ikon="onay" />
+        <Metrik deger={l.filter((x) => x.sonraki_adim_tarihi && x.sonraki_adim_tarihi <= bugun && !["kazanildi", "kaybedildi"].includes(x.durum)).length} etiket="Bugün aranacak" renk="#e5354f" ikon="uyari" />
+      </Metrikler>
       <Kart genis baslik="Huni" aciklama="Yeni → Görüşüldü → Demo yapıldı → Pilot → Teklif verildi → Kazanıldı / Kaybedildi">
         <div className="kaydir" style={{ marginTop: 12 }}>
           <table className="tablo">

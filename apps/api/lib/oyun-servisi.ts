@@ -60,28 +60,28 @@ async function ilerlemeSatiri(k: Kullanici) {
 }
 
 /** En zayıf kazanım: çalışılmışlar arasında θ en düşük; yoksa kapsamdaki ilk kazanım. */
-async function zayifKazanim(k: Kullanici): Promise<{ id: string; kod: string } | null> {
+async function zayifKazanim(k: Kullanici): Promise<{ id: string; kod: string; ad: string } | null> {
   const s = servisIstemcisi();
   const { data: dersler } = await s.rpc("sistem_ogrenci_dersleri", { p_kullanici: k.id });
   const dersIdleri = ((dersler ?? []) as Array<{ id: string }>).map((d) => d.id);
   if (dersIdleri.length === 0) return null;
   const { data: b } = await s
     .from("beceri")
-    .select("theta, kazanim:kazanim_id (id, kod, unite:unite_id (ders_id))")
+    .select("theta, kazanim:kazanim_id (id, kod, unite:unite_id (ad, ders_id))")
     .eq("kullanici_id", k.id)
     .gt("cozulen", 0)
     .order("theta")
     .limit(30);
-  for (const r of (b ?? []) as unknown as Array<{ kazanim: { id: string; kod: string; unite: { ders_id: string } } }>) {
-    if (dersIdleri.includes(r.kazanim.unite.ders_id)) return { id: r.kazanim.id, kod: r.kazanim.kod };
+  for (const r of (b ?? []) as unknown as Array<{ kazanim: { id: string; kod: string; unite: { ad: string; ders_id: string } } }>) {
+    if (dersIdleri.includes(r.kazanim.unite.ders_id)) return { id: r.kazanim.id, kod: r.kazanim.kod, ad: r.kazanim.unite.ad };
   }
   const { data: ilk } = await s
     .from("kazanim")
-    .select("id, kod, sira, unite:unite_id!inner (ders_id, sira)")
+    .select("id, kod, sira, unite:unite_id!inner (ad, ders_id, sira)")
     .in("unite.ders_id", dersIdleri)
     .limit(1);
-  const x = (ilk ?? [])[0] as { id: string; kod: string } | undefined;
-  return x ? { id: x.id, kod: x.kod } : null;
+  const x = (ilk ?? [])[0] as unknown as { id: string; kod: string; unite: { ad: string } } | undefined;
+  return x ? { id: x.id, kod: x.kod, ad: x.unite.ad } : null;
 }
 
 async function gorevEkle(k: Kullanici, gorevler: UretilenGorev[], donem: string): Promise<void> {

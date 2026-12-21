@@ -11,6 +11,8 @@ interface Rehberlik {
   planlar: Array<{ id: string; ogrenci_id: string; ogrenci: string; tur: string; metin: string; plan_tarihi: string | null }>;
 }
 
+const NOT_TURU: Record<string, string> = { gorusme: "Görüşme", hedef: "Hedef", not: "Not", veli: "Veli görüşmesi" };
+
 export default async function RehberlikSayfasi() {
   await paneliKoru("dershane");
   const r = await panelRpc<Rehberlik>("panel_rehberlik");
@@ -30,6 +32,7 @@ export default async function RehberlikSayfasi() {
           </div>
         </Kart>
       )}
+      <div className="ikili">
       <Kart baslik="Risk listesi" aciklama="Skoru 40 ve üstü öğrenciler">
         <div className="liste" style={{ marginTop: 12 }}>
           {r.riskliler.length === 0 && <p className="bos">Riskli öğrenci yok.</p>}
@@ -46,13 +49,14 @@ export default async function RehberlikSayfasi() {
           {r.planlar.length === 0 && <p className="bos">Plan yok. Öğrenci sayfasından not ekleyebilirsin.</p>}
           {r.planlar.map((p) => (
             <div key={p.id} className="satir">
-              <span className={`rozet ${p.tur === "gorusme" ? "vurgu" : "altin"}`}>{p.tur}</span>
-              <div className="esnek"><a href={`/ogretmen/ogrenci/${p.ogrenci_id}`}><b>{p.ogrenci}</b></a><div className="soluk kucuk">{p.metin}{p.plan_tarihi ? ` · ${tarih(p.plan_tarihi, true)}` : ""}</div></div>
+              <span className={`rozet ${p.tur === "gorusme" ? "vurgu" : "altin"}`}>{NOT_TURU[p.tur] ?? p.tur}</span>
+              <div className="esnek"><a href={`/ogretmen/ogrenci/${p.ogrenci_id}`}><b>{p.ogrenci}</b></a>{p.plan_tarihi && <span className="soluk kucuk"> · {tarih(p.plan_tarihi, true)}</span>}<div className="soluk kucuk">{p.metin}</div></div>
               <form action={rehberlikDurum}><input type="hidden" name="tur" value="not" /><input type="hidden" name="id" value={p.id} /><button className="dugme kucuk dogru">Tamamlandı</button></form>
             </div>
           ))}
         </div>
       </Kart>
+      </div>
       {r.bildirimler.filter((b) => b.durum !== "yeni").length > 0 && (
         <Kart genis baslik="Geçmiş bildirimler">
           <div className="liste" style={{ marginTop: 12 }}>

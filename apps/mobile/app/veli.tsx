@@ -1,14 +1,15 @@
 import { ROZETLER } from "@kmy/shared";
 import { t } from "@kmy/shared/i18n";
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { Stack } from "expo-router";
-import { CalendarCheck, Clock, Flame, Sprout, Star, Target } from "lucide-react-native";
+import { CalendarCheck, Clock, Flame, Sprout, Star, Target, TrendingUp } from "lucide-react-native";
 import { View } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import { Ekran } from "@/bilesenler/Ekran";
 import { HesapAyarlari } from "@/bilesenler/HesapAyarlari";
 import { RozetMadalya } from "@/bilesenler/sanat";
-import { Bolum, Cubuk, Etiket, IkonKutu, Kart, Metin } from "@/bilesenler/ui";
+import { Bolum, Cubuk, Dugme, Etiket, IkonKutu, Kart, Metin } from "@/bilesenler/ui";
 import { supabase } from "@/lib/supabase";
 import { GRADYAN, OYUN, useTema } from "@/lib/tema";
 
@@ -50,14 +51,15 @@ export default function Veli() {
             </Kart>
             <View style={{ flexDirection: "row", gap: 10 }}>
               {[
-                { ikon: Clock, renk: OYUN.buz, m: t("veli.dk", { n: c.hafta_dk ?? 0 }) },
-                { ikon: Target, renk: tema.vurgu, m: t("veli.soru", { n: c.hafta_soru }) },
-                { ikon: Star, renk: tema.dogru, m: t("veli.dogruluk", { n: c.dogruluk ?? 0 }) },
+                { ikon: Clock, renk: OYUN.buz, d: String(c.hafta_dk ?? 0), m: t("gelisim.dakika") },
+                { ikon: Target, renk: tema.vurgu, d: String(c.hafta_soru), m: t("gelisim.soru") },
+                { ikon: Star, renk: tema.dogru, d: `%${c.dogruluk ?? 0}`, m: t("gelisim.dogruluk") },
               ].map((x, i) => (
                 <View key={i} style={{ flex: 1 }}>
                   <Kart sira={1 + i} ic={12}>
                     <IkonKutu ikon={x.ikon} renk={x.renk} boyut={34} />
-                    <Metin tur="altbaslik" stil={{ fontSize: 16 }}>{x.m}</Metin>
+                    <Metin tur="sayi">{x.d}</Metin>
+                    <Metin tur="kucuk" soluk>{x.m}</Metin>
                   </Kart>
                 </View>
               ))}
@@ -74,6 +76,7 @@ export default function Veli() {
                 ))}
               </View>
             </Kart>
+            <Dugme tur="ikincil" ikon={TrendingUp} baslik={t("veli.gelisim")} onPress={() => router.push({ pathname: "/gelisim", params: { ogrenci: c.id, ad: c.ad } })} />
             <Kart sira={5} vurgu={tema.dogru}>
               <Bolum baslik={t("veli.guclu")} ikon={Star} />
               {c.guclu.length === 0 && <Metin soluk>-</Metin>}

@@ -36,7 +36,6 @@ export default async function Bayraklar({ searchParams }: { searchParams: Promis
 
   return (
     <PanelKabugu baslik="Özellik bayrakları" panel="merkez" aktif="/merkez/bayraklar">
-      <p className="yol tam"><a href="/merkez">Merkez</a> / Özellik bayrakları</p>
       <section className="kart tam">
         <h3>Genel (tüm dershaneler)</h3>
         <p>Yüzde: kademeli açılış; dershaneler sabit bir kovaya düşer, yüzde arttıkça daha fazlası görür.</p>

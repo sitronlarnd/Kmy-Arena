@@ -10,6 +10,7 @@ import { Ekran } from "@/bilesenler/Ekran";
 import { Basilabilir, Bolum, Cip, Dugme, Etiket, IkonKutu, Kart, Metin } from "@/bilesenler/ui";
 import { api, ApiHatasi } from "@/lib/api";
 import { useOyun } from "@/lib/oyun";
+import { ne_zaman } from "@/lib/topluluk";
 import { useMufredat } from "@/lib/sorgular";
 import { GRADYAN, OYUN, useTema } from "@/lib/tema";
 
@@ -22,6 +23,8 @@ interface Gecmis {
   sonuc: "kazandi" | "kaybetti" | "berabere" | null;
   kupa: number;
   davetKodu: string | null;
+  rakip: string | null;
+  olusturma: string;
 }
 
 const ROBOT_ONERI_SN = 25;
@@ -53,6 +56,7 @@ export default function DuelloMerkezi() {
   const oyun = useOyun().data;
   const [dersKodu, setDersKodu] = useState<string | null>(null);
   const [araniyor, setAraniyor] = useState(false);
+  const [tumGecmis, setTumGecmis] = useState(false);
   const [bekleme, setBekleme] = useState(0);
   const [kod, setKod] = useState("");
   const [takmaAd, setTakmaAd] = useState("");
@@ -210,22 +214,26 @@ export default function DuelloMerkezi() {
         <>
           <Bolum baslik={t("duello.gecmis")} ikon={Trophy} />
           <Kart sira={4}>
-            {(gecmis.data ?? []).map((g) => {
+            {(gecmis.data ?? []).slice(0, tumGecmis ? 20 : 6).map((g) => {
               const renk = g.sonuc === "kazandi" ? tema.dogru : g.sonuc === "kaybetti" ? tema.yanlis : g.durum === "bitti" ? tema.soluk : OYUN.altin;
               const Ikon = g.sonuc === "kazandi" ? Check : g.sonuc === "kaybetti" ? Kapat : g.durum === "bitti" ? Minus : Hourglass;
               return (
-                <Basilabilir key={g.id} onPress={() => router.push(`/duello/${g.id}`)} etiket={modAdi(g.mod)}>
+                <Basilabilir key={g.id} onPress={() => router.push(`/duello/${g.id}`)} etiket={`${g.rakip ?? modAdi(g.mod)}, ${g.skorBen}-${g.skorRakip}`}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 }}>
                     <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: `${renk}26` }}>
                       <Ikon size={16} color={renk} strokeWidth={3} />
                     </View>
-                    <Metin stil={{ flex: 1 }}>{modAdi(g.mod)}</Metin>
+                    <View style={{ flex: 1 }}>
+                      <Metin numberOfLines={1}>{g.rakip ?? modAdi(g.mod)}</Metin>
+                      <Metin tur="kucuk" soluk numberOfLines={1}>{`${g.rakip ? `${modAdi(g.mod)} · ` : ""}${ne_zaman(g.olusturma)}`}</Metin>
+                    </View>
                     <Metin tur="altbaslik">{g.skorBen}–{g.skorRakip}</Metin>
                     {g.kupa !== 0 && <Etiket metin={`${g.kupa > 0 ? "+" : ""}${g.kupa}`} renk={g.kupa > 0 ? tema.dogru : tema.yanlis} ikon={Trophy} />}
                   </View>
                 </Basilabilir>
               );
             })}
+            {!tumGecmis && (gecmis.data ?? []).length > 6 && <Dugme kucuk tur="hayalet" baslik={t("arena.tumunuGoster", { n: (gecmis.data ?? []).length })} onPress={() => setTumGecmis(true)} />}
           </Kart>
         </>
       )}

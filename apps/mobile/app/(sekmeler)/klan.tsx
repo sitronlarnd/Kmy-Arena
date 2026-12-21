@@ -22,6 +22,7 @@ import { Ekran } from "@/bilesenler/Ekran";
 import { AMBLEM_IKONLARI, Avatar, Boss } from "@/bilesenler/sanat";
 import { Basilabilir, Bolum, Cip, Cubuk, Dugme, Etiket, IkonKutu, Kart, Metin } from "@/bilesenler/ui";
 import { api, ApiHatasi } from "@/lib/api";
+import { konuAdi } from "@/lib/konu";
 import { useOyunYenile } from "@/lib/oyun";
 import { useMufredat } from "@/lib/sorgular";
 import { GRADYAN, OYUN, useTema } from "@/lib/tema";
@@ -264,7 +265,7 @@ export default function KlanSekmesi() {
             <View style={{ flex: 1, gap: 4 }}>
               <Metin tur="etiket" renk={OYUN.boss}>{t("klan.boss")}</Metin>
               <Metin tur="altbaslik" renk="#fff">{boss.ad}</Metin>
-              <Metin tur="kucuk" renk="#ffffffaa" numberOfLines={2}>{boss.ders} · {boss.kazanim_kod}</Metin>
+              <Metin tur="kucuk" renk="#ffffffaa" numberOfLines={2}>{boss.ders} · {konuAdi(boss.kazanim)}</Metin>
             </View>
           </View>
           <Cubuk oran={boss.kalan_can / Math.max(1, boss.can)} gradyan={GRADYAN.boss} yukseklik={14} />
@@ -334,7 +335,7 @@ export default function KlanSekmesi() {
                   </View>
                   {s.aktif && s.hak_kalan > 0 && ders && (
                     <Pressable onPress={() => router.push({ pathname: "/soru", params: { mod: "antrenman", dersKodu: ders.kod, baslik: b.ad } })} accessibilityRole="button">
-                      <Metin tur="kucuk" renk={tema.vurgu}>{t("klan.bolgeSaldir")} →</Metin>
+                      <Metin tur="kucuk" renk={tema.vurguMetin}>{t("klan.bolgeSaldir")} →</Metin>
                     </Pressable>
                   )}
                 </View>
@@ -386,7 +387,7 @@ export default function KlanSekmesi() {
                     {u.rol === "lider" && <Crown size={14} color={OYUN.altin} fill={OYUN.altin} />}
                     {u.rol === "yardimci" && <Shield size={14} color={OYUN.buz} />}
                   </View>
-                  <Metin tur="kucuk" soluk>{t("klan.haftalik", { n: u.haftalik_katki })} · Σ {u.toplam_katki}</Metin>
+                  <Metin tur="kucuk" soluk>{t("klan.haftalik", { n: u.haftalik_katki })} · toplam {u.toplam_katki}</Metin>
                 </View>
               </View>
             </Basilabilir>

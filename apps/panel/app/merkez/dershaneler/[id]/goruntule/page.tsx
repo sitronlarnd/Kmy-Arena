@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Kart, Metrik, PanelKabugu } from "@/bilesenler/PanelKabugu";
+import { Kart, Metrik, Metrikler, PanelKabugu } from "@/bilesenler/PanelKabugu";
 import { onceKac, tarih } from "@/lib/panel";
 import { denetle, servis } from "@/lib/servis";
 import { merkezYetkisi, paneliKoru } from "@/lib/yetki";
@@ -32,9 +32,11 @@ export default async function Goruntule({ params }: { params: Promise<{ id: stri
   const maske = (ad: string, soyad: string) => `${ad} ${soyad.slice(0, 1)}.`;
   return (
     <PanelKabugu baslik={`${d.ad as string} · salt okunur`} panel="merkez" aktif="/merkez/dershaneler" yol={`Destek görünümü · ${d.sehir ?? ""} · paket ${(d.paket as unknown as { ad: string } | null)?.ad ?? "—"} · lisans ${d.lisans_durumu as string} (${tarih(d.lisans_bitis as string | null)})`}>
-      <Metrik deger={`${ogr ?? 0} / ${d.ogrenci_limiti as number}`} etiket="Öğrenci / limit" renk="#7c5cfa" ikon="☺" />
-      <Metrik deger={aktifOgr ?? 0} etiket="Son 7 gün giriş yapan" renk="#12b76a" ikon="✓" />
-      <Metrik deger={(sikayet ?? []).length} etiket="Açık şikâyet" renk="#e5354f" ikon="!" />
+      <Metrikler sutun={3}>
+        <Metrik deger={`${ogr ?? 0} / ${d.ogrenci_limiti as number}`} etiket="Öğrenci / limit" renk="#7c5cfa" ikon="kisi" />
+        <Metrik deger={aktifOgr ?? 0} etiket="Son 7 gün giriş yapan" renk="#12b76a" ikon="onay" />
+        <Metrik deger={(sikayet ?? []).length} etiket="Açık şikâyet" renk="#e5354f" ikon="uyari" />
+      </Metrikler>
       <Kart baslik="Şube ve sınıflar">
         {(subeler ?? []).map((sb) => (
           <p key={sb.id as string}><b>{sb.ad as string}</b>: {(siniflar ?? []).filter((c) => c.sube_id === sb.id).map((c) => `${c.ad as string}${c.arsiv ? " (arşiv)" : ""}`).join(", ") || "—"}</p>

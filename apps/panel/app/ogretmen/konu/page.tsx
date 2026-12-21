@@ -20,7 +20,7 @@ export default async function Konu() {
   ]);
   return (
     <PanelKabugu baslik="Konu anlatımlarım" panel="ogretmen" aktif="/ogretmen/konu">
-      <Kart baslik="Yeni konu anlatımı" aciklama="Bir kazanıma video, bağlantı ya da yazılı anlatım ekleyin. O kazanımda AI sorusu çözen öğrencileriniz çözümün altında “Hocanın konu anlatımı” kartını görür.">
+      <Kart genis baslik="Yeni konu anlatımı" aciklama="Bir kazanıma video, bağlantı ya da yazılı anlatım ekleyin. O kazanımda uygulama sorusu çözen öğrencileriniz çözümün altında “Hocanın konu anlatımı” kartını görür.">
         <KonuFormu kazanimlar={kazanimlar} />
       </Kart>
       <Kart genis baslik="Dershanedeki anlatımlar">

@@ -10,6 +10,9 @@ export const maxDuration = 120;
 
 interface Egilim { id: string; ad: string; tarih: string; sinav: string; ortalama: number | null; katilim: number; subeler: Record<string, number> | null }
 
+const ENCOK: Record<string, number> = { LGS: 90, TYT: 120, AYT: 80 };
+const net = (n: number | null) => (n === null ? "—" : Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 1 }));
+
 export default async function Deneme() {
   await paneliKoru("dershane");
   const l = await panelRpc<Egilim[]>("panel_net_egilimi", { p_sinav: null }).catch(() => [] as Egilim[]);
@@ -22,13 +25,13 @@ export default async function Deneme() {
       {gruplar.map((g) => {
         const x = l.filter((d) => d.sinav === g);
         return (
-          <Kart key={g} genis baslik={`${g} net eğilimi`} aciklama="Deneme başına ortalama toplam net">
-            {x.length > 1 && <CizgiGrafik veri={x.map((d) => Number(d.ortalama ?? 0))} etiketler={x.map((d) => d.ad)} />}
+          <Kart key={g} genis baslik={`${g} net eğilimi`} aciklama={`Deneme başına ortalama toplam net (en çok ${ENCOK[g] ?? "—"})`}>
+            {x.length > 1 && <CizgiGrafik veri={x.map((d) => Number(d.ortalama ?? 0))} etiketler={x.map((d) => tarih(d.tarih))} alt={0} ust={ENCOK[g]} birim=" net" ad={`${g} ortalama net`} />}
             <table className="tablo" style={{ marginTop: 10 }}>
               <thead><tr><th>Deneme</th><th>Tarih</th><th>Katılım</th><th>Ortalama net</th><th>Şubeler</th><th /></tr></thead>
               <tbody>{[...x].reverse().map((d) => (
-                <tr key={d.id}><td><a href={`/dershane/deneme/${d.id}`}><b>{d.ad}</b></a></td><td>{tarih(d.tarih)}</td><td>{d.katilim}</td><td>{d.ortalama}</td>
-                  <td className="kucuk">{Object.entries(d.subeler ?? {}).map(([s, n]) => `${s}: ${n}`).join(" · ")}</td>
+                <tr key={d.id}><td><a href={`/dershane/deneme/${d.id}`}><b>{d.ad}</b></a></td><td>{tarih(d.tarih)}</td><td>{d.katilim}</td><td><b>{net(d.ortalama)}</b></td>
+                  <td className="kucuk">{Object.entries(d.subeler ?? {}).map(([s, n]) => `${s}: ${net(n)}`).join(" · ")}</td>
                   <td><KayitDugmesi eylem={denemeSil.bind(null, d.id)} etiket="Sil" tur="ikincil" onay="Emin misin?" /></td></tr>
               ))}</tbody>
             </table>

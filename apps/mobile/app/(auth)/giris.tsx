@@ -36,12 +36,12 @@ export default function Giris() {
     const g = eposta.trim().toLowerCase();
     const { error } = await supabase.auth.signInWithPassword({ email: g.includes("@") ? g : `${g}@ogrenci.kmyarena.app`, password: sifre });
     setBekliyor(false);
-    if (error) setHata(t("ortak.hata"));
+    if (error) setHata(t(error.status === 400 ? "giris.hatali" : "giris.baglanti"));
   }
 
   return (
     <View style={{ flex: 1, backgroundColor: tema.zemin }}>
-      <LinearGradient colors={["#3B2A8F", "#141631", tema.zemin]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: 520 }} />
+      <LinearGradient colors={tema.koyu ? ["#3B2A8F", "#141631", tema.zemin] : ["#C9BEFF", "#E4DEFF", tema.zemin]} style={{ position: "absolute", left: 0, right: 0, top: 0, height: 520 }} />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, gap: 20, maxWidth: 440, width: "100%", alignSelf: "center" }}>
           <Animated.View entering={FadeInDown.duration(600)} style={{ flexDirection: "row", justifyContent: "center", alignItems: "flex-end", gap: 6, height: 110 }}>
@@ -60,7 +60,8 @@ export default function Giris() {
             <Alan etiket={t("giris.epostaEtiket")} value={eposta} onChangeText={setEposta} autoCapitalize="none" keyboardType="email-address" autoComplete="username" />
             <Alan etiket={t("giris.sifreEtiket")} value={sifre} onChangeText={setSifre} secureTextEntry autoComplete="current-password" onSubmitEditing={() => void girisYap()} />
             {hata && <Metin renk={tema.yanlis}>{hata}</Metin>}
-            <Dugme buyuk ikon={LogIn} baslik={t("giris.girisYap")} onPress={() => void girisYap()} yukleniyor={bekliyor} />
+            <Dugme buyuk ikon={LogIn} baslik={t("giris.girisYap")} onPress={() => void girisYap()} yukleniyor={bekliyor} pasif={!eposta.trim() || !sifre} />
+            <Metin tur="kucuk" soluk ortala>{t("giris.sifreUnuttum")}</Metin>
           </Animated.View>
           <Link href="/(auth)/katil" style={{ color: tema.vurgu, textAlign: "center", padding: 12, fontWeight: "800", fontSize: 15 }}>
             {t("giris.hesabinYokMu")}

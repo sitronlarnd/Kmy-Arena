@@ -38,9 +38,9 @@ export function UygulamaKapisi({ children }: { children: ReactNode }) {
       {dugme}
     </View>
   );
-  if (data?.bakim_modu) return ekran(<Wrench size={32} color={tema.vurgu} />, t("kapi.bakim"), data.bakim_mesaji ?? t("kapi.bakimMetni"));
+  if (data?.bakim_modu) return ekran(<Wrench size={32} color={tema.vurguMetin} />, t("kapi.bakim"), data.bakim_mesaji ?? t("kapi.bakimMetni"));
   if (data && Platform.OS !== "web" && surumKucuk(surum, data.min_surum)) {
-    return ekran(<Download size={32} color={tema.vurgu} />, t("kapi.guncelle"), t("kapi.guncelleMetni"), <Dugme genis={false} baslik={t("kapi.guncelleDugme")} onPress={() => void Linking.openURL(MAGAZA)} />);
+    return ekran(<Download size={32} color={tema.vurguMetin} />, t("kapi.guncelle"), t("kapi.guncelleMetni"), <Dugme genis={false} baslik={t("kapi.guncelleDugme")} onPress={() => void Linking.openURL(MAGAZA)} />);
   }
   return (
     <View style={{ flex: 1 }}>

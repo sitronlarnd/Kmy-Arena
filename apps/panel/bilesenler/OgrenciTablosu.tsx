@@ -31,7 +31,7 @@ export function OgrenciTablosu({ ogrenciler, yonet }: { ogrenciler: OgrenciSatir
         <input className="alan" placeholder="Ad, takma ad, sınıf ara…" value={ara} onChange={(e) => setAra(e.target.value)} style={{ flex: 1, minWidth: 220 }} />
         <select className="alan" value={sube} onChange={(e) => setSube(e.target.value)}><option value="">Tüm şubeler</option>{subeler.map((s) => <option key={s}>{s}</option>)}</select>
         <select className="alan" value={sirala} onChange={(e) => setSirala(e.target.value as typeof sirala)}><option value="ad">Ada göre</option><option value="risk">Riske göre</option><option value="soru">Haftalık soruya göre</option></select>
-        <label className="rozet" style={{ padding: "10px 12px", cursor: "pointer" }}><input type="checkbox" checked={sadeceRisk} onChange={(e) => setSadeceRisk(e.target.checked)} style={{ minHeight: 0 }} /> Yalnız riskli</label>
+        <label className="rozet" style={{ padding: "10px 12px", cursor: "pointer" }}><input type="checkbox" checked={sadeceRisk} onChange={(e) => setSadeceRisk(e.target.checked)} /> Yalnız riskli</label>
         <span className="soluk kucuk">{liste.length} öğrenci</span>
       </div>
       <div className="kaydir">

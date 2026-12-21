@@ -258,13 +258,18 @@ export async function gecmis(k: Kullanici): Promise<unknown[]> {
     .neq("durum", "iptal")
     .order("olusturma", { ascending: false })
     .limit(20);
+  const rakipler = [...new Set((data ?? []).map((d) => (d.a === k.id ? d.b : d.a)).filter((x): x is string => Boolean(x)))];
+  const { data: kisiler } = rakipler.length > 0 ? await servisIstemcisi().from("kullanici").select("id, takma_ad").eq("dershane_id", k.dershaneId).in("id", rakipler) : { data: [] };
+  const takma = new Map((kisiler ?? []).map((x) => [x.id as string, x.takma_ad as string | null]));
   return (data ?? []).map((d) => {
     const ben = d.a === k.id ? "a" : "b";
+    const rakip = ben === "a" ? d.b : d.a;
     return {
       id: d.id, mod: d.mod, durum: d.durum, olusturma: d.olusturma, sonKullanma: d.son_kullanma, davetKodu: ben === "a" ? d.davet_kodu : null,
       skorBen: ben === "a" ? d.skor_a : d.skor_b, skorRakip: ben === "a" ? d.skor_b : d.skor_a,
       sonuc: d.kazanan === null ? null : d.kazanan === "berabere" ? "berabere" : d.kazanan === ben ? "kazandi" : "kaybetti",
       kupa: ben === "a" ? d.kupa_a : d.kupa_b,
+      rakip: rakip ? (takma.get(rakip) ?? null) : null,
     };
   });
 }

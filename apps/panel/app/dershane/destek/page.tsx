@@ -1,7 +1,7 @@
 import { KayitFormu } from "@/bilesenler/Kayit";
 import { Kart, PanelKabugu } from "@/bilesenler/PanelKabugu";
 import { yetkiIste } from "@/lib/hesap";
-import { tarih } from "@/lib/panel";
+import { bugunIstanbul, tarih } from "@/lib/panel";
 import { sunucuIstemcisi } from "@/lib/supabase";
 import { paneliKoru } from "@/lib/yetki";
 import { talepAc, talepYaz } from "./eylemler";
@@ -17,9 +17,10 @@ export default async function Destek() {
     s.from("destek_mesaj").select("talep_id, metin, merkez, olusturma").order("olusturma"),
     s.from("fatura").select("id, donem, tutar, vade, durum, odeme_tarihi").order("vade", { ascending: false }).limit(24),
   ]);
-  const bugun = new Date().toISOString().slice(0, 10);
+  const bugun = bugunIstanbul();
   return (
     <PanelKabugu baslik="Destek, lisans ve faturalar" panel="dershane" aktif="/dershane/destek">
+      <div className="ikili">
       <Kart baslik="Merkeze destek talebi aç">
         <KayitFormu eylem={talepAc} dugme="Gönder">
           <input name="konu" required placeholder="Konu" className="alan" />
@@ -36,6 +37,7 @@ export default async function Destek() {
           ))}
         </tbody></table>
       </Kart>
+      </div>
       {(talepler ?? []).map((t) => (
         <Kart key={t.id as string} genis baslik={t.konu as string} aciklama={`${tarih(t.olusturma as string, true)} · ${t.durum as string}`}>
           {(mesajlar ?? []).filter((x) => x.talep_id === t.id).map((x, i) => (

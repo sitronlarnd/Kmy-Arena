@@ -1,4 +1,4 @@
-import { CubukGrafik, Kart, Metrik, PanelKabugu } from "@/bilesenler/PanelKabugu";
+import { CubukGrafik, Kart, Metrik, Metrikler, PanelKabugu } from "@/bilesenler/PanelKabugu";
 import { tarih } from "@/lib/panel";
 import { servis } from "@/lib/servis";
 import { merkezYetkisi, paneliKoru } from "@/lib/yetki";
@@ -30,11 +30,13 @@ export default async function PilotRaporu({ params }: { params: Promise<{ id: st
   const usta = (beceri ?? []).length;
   return (
     <PanelKabugu baslik={`Pilot raporu · ${d?.ad ?? ""}`} panel="merkez" aktif="/merkez/dershaneler" yol={`Son 30 gün · ${tarih(gunler[0])} – ${tarih(gunler[29])}`} sag={<YazdirDugmesi />}>
-      <Metrik deger={`${aktif}/${ogrenci ?? 0}`} etiket="Aktif öğrenci" renk="#7c5cfa" ikon="☺" />
-      <Metrik deger={c.length.toLocaleString("tr-TR")} etiket={`Çözülen soru · öğrenci başı ${aktif ? Math.round(c.length / aktif) : 0}`} renk="#3fa9f5" ikon="✓" />
-      <Metrik deger={`${dk.toLocaleString("tr-TR")} dk`} etiket="Toplam çalışma süresi" renk="#12b76a" ikon="◷" />
-      <Metrik deger={`%${oran(ilk)} → %${oran(son)}`} etiket="Doğruluk: ilk hafta → son hafta" renk="#ff6a3d" ikon="↗" />
-      <Metrik deger={usta.toLocaleString("tr-TR")} etiket="Ustalık kazanılan kazanım (öğrenci × kazanım)" renk="#f5a400" ikon="★" />
+      <Metrikler sutun={5}>
+        <Metrik deger={`${aktif}/${ogrenci ?? 0}`} etiket="Aktif öğrenci" renk="#7c5cfa" ikon="kisi" />
+        <Metrik deger={c.length.toLocaleString("tr-TR")} etiket={`Çözülen soru · öğrenci başı ${aktif ? Math.round(c.length / aktif) : 0}`} renk="#3fa9f5" ikon="onay" />
+        <Metrik deger={`${dk.toLocaleString("tr-TR")} dk`} etiket="Toplam çalışma süresi" renk="#12b76a" ikon="saat" />
+        <Metrik deger={`%${oran(ilk)} → %${oran(son)}`} etiket="Doğruluk: ilk hafta → son hafta" renk="#ff6a3d" ikon="artis" />
+        <Metrik deger={usta.toLocaleString("tr-TR")} etiket="Ustalık kazanılan kazanım (öğrenci × kazanım)" renk="#f5a400" ikon="yildiz" />
+      </Metrikler>
       <Kart genis baslik="Günlük çözülen soru">
         <CubukGrafik veri={gunluk} etiketler={gunler.map((g) => tarih(g))} />
       </Kart>

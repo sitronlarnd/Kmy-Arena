@@ -5,7 +5,7 @@ import { mdHtml } from "@/lib/md";
 export function MatematikMetni({ md, renk, boyut = 17 }: { md: string; renk: string; boyut?: number }) {
   return (
     <div
-      style={{ color: renk, fontSize: boyut, lineHeight: 1.55, overflowX: "auto", fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif" }}
+      style={{ color: renk, fontSize: boyut, lineHeight: 1.55, overflowX: "auto", fontFamily: "Nunito, system-ui, sans-serif", fontWeight: 600 }}
       dangerouslySetInnerHTML={{ __html: mdHtml(md) }}
     />
   );

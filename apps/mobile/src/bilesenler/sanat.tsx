@@ -157,7 +157,7 @@ export function Avatar(p: { tur: string | null | undefined; seviye?: number; cer
   const cerceve = esyaBul(p.cerceve)?.renk ?? acik(renk, 0.2);
   const arka = esyaBul(p.arkaPlan)?.renk ?? koyu(renk, 0.55);
   const evrim = evrimAsamasi(p.seviye ?? 1);
-  const id = `av${(p.tur ?? "x").slice(0, 4)}${b}`;
+  const id = `av${arka.replace(/\W/g, "")}${b}`;
   const don = useSharedValue(0);
   useEffect(() => {
     if (evrim > 0 && p.aura !== false) don.value = withRepeat(withTiming(1, { duration: 6000, easing: Easing.linear }), -1, false);

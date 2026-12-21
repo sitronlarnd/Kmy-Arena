@@ -138,8 +138,8 @@ export function Dugme(p: {
         <ActivityIndicator color={yaziRenk} />
       ) : (
         <>
-          {Ikon && <Ikon size={p.buyuk ? 24 : p.kucuk ? 16 : 20} color={tur === "hayalet" ? tema.vurgu : yaziRenk} strokeWidth={2.4} />}
-          <Text numberOfLines={1} style={[yazi("ekstra"), { color: tur === "hayalet" ? tema.vurgu : yaziRenk, fontSize: p.buyuk ? 20 : p.kucuk ? 14 : 16 }]}>{p.baslik}</Text>
+          {Ikon && <Ikon size={p.buyuk ? 24 : p.kucuk ? 16 : 20} color={tur === "hayalet" ? tema.vurguMetin : yaziRenk} strokeWidth={2.4} />}
+          <Text numberOfLines={1} style={[yazi("ekstra"), { color: tur === "hayalet" ? tema.vurguMetin : yaziRenk, fontSize: p.buyuk ? 20 : p.kucuk ? 14 : 16 }]}>{p.baslik}</Text>
         </>
       )}
     </View>
@@ -148,7 +148,7 @@ export function Dugme(p: {
     <Basilabilir onPress={p.onPress} pasif={p.pasif || p.yukleniyor} etiket={p.baslik} stil={{ opacity: p.pasif ? 0.4 : 1, alignSelf: p.genis === false ? "flex-start" : undefined }}>
       {gradyan ? (
         <LinearGradient colors={gradyan} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[{ borderRadius: yukseklik / 2 }, golge(p.buyuk ? 3 : 2, gradyan[1])]}>
-          {p.buyuk && <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: yukseklik / 2, borderTopLeftRadius: yukseklik / 2, borderTopRightRadius: yukseklik / 2, backgroundColor: "#ffffff22" }} />}
+          {p.buyuk && <LinearGradient pointerEvents="none" colors={["#ffffff33", "#ffffff00"]} style={{ position: "absolute", top: 1, left: 6, right: 6, height: yukseklik * 0.6, borderRadius: yukseklik / 2 }} />}
           {ic}
         </LinearGradient>
       ) : (
@@ -161,7 +161,7 @@ export function Dugme(p: {
 // ── Çip (seçilebilir hap) ──
 export function Cip(p: { baslik: string; secili?: boolean; onPress: () => void; ikon?: LucideIcon; renk?: string }) {
   const tema = useTema();
-  const renk = p.renk ?? tema.vurgu;
+  const renk = p.renk ?? tema.vurguMetin;
   const Ikon = p.ikon;
   return (
     <Basilabilir onPress={p.onPress} secili={p.secili} etiket={p.baslik}>
@@ -283,7 +283,7 @@ export function Bolum({ baslik, ikon: Ikon, sag }: { baslik: string; ikon?: Luci
   const tema = useTema();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 }}>
-      {Ikon && <Ikon size={18} color={tema.vurgu} strokeWidth={2.6} />}
+      {Ikon && <Ikon size={18} color={tema.vurguMetin} strokeWidth={2.6} />}
       <Metin tur="altbaslik" stil={{ flex: 1 }} accessibilityRole="header">{baslik}</Metin>
       {sag}
     </View>

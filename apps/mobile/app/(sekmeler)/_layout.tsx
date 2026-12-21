@@ -36,7 +36,7 @@ export default function SekmeDuzeni() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: tema.vurgu,
+        tabBarActiveTintColor: tema.vurguMetin,
         tabBarInactiveTintColor: tema.soluk,
         tabBarLabelStyle: { ...yazi("ekstra"), fontSize: 11 },
         tabBarStyle: { backgroundColor: tema.yuzey, borderTopColor: tema.kenar, height: 68, paddingTop: 6, paddingBottom: 8, ...golge(3, "#000") },

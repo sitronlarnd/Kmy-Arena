@@ -120,7 +120,7 @@ export default function Asistan() {
               <MatematikMetni md={d.fotograf.metinMd} renk={tema.metin} boyut={BOYUT.govde} />
               {(Object.entries(d.fotograf.siklar) as Array<[Sik, string]>).map(([h, m]) => (
                 <View key={h} style={{ flexDirection: "row", gap: 8 }}>
-                  <Metin tur="kucuk" renk={tema.vurgu}>{h})</Metin>
+                  <Metin tur="kucuk" renk={tema.vurguMetin}>{h})</Metin>
                   <View style={{ flex: 1 }}><MatematikMetni md={m} renk={tema.metin} boyut={BOYUT.govde} /></View>
                 </View>
               ))}

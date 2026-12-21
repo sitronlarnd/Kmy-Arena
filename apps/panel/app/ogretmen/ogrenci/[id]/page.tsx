@@ -1,4 +1,4 @@
-import { CubukGrafik, Kart, Metrik, PanelKabugu, Risk } from "@/bilesenler/PanelKabugu";
+import { CubukGrafik, Kart, Metrik, Metrikler, PanelKabugu, Risk } from "@/bilesenler/PanelKabugu";
 import { EylemDugmesi, EylemFormu } from "@/bilesenler/Istemci";
 import { rehberlikNotu, zayifKonularaOdev } from "@/app/ogretmen/eylemler";
 import { onceKac, panelRpc, tarih } from "@/lib/panel";
@@ -26,15 +26,32 @@ export default async function OgrenciDetay({ params }: { params: Promise<{ id: s
   const y = await yetkilerim();
   const d = await panelRpc<Detay>("panel_ogrenci_detay", { p_ogrenci: id });
   const i = d.ilerleme;
+  // TYT ve AYT'de aynı adlı dersler (ör. Fizik) tek satırda, haftaları birleştirilmiş gösterilir
+  const dersler = [...new Set(d.dersler.map((x) => x.ders))].map((ad) => {
+    const l = d.dersler.filter((x) => x.ders === ad);
+    const hafta = new Map<string, { hafta: string; n: number; dogru: number }>();
+    for (const h of l.flatMap((x) => x.haftalar)) {
+      const o = hafta.get(h.hafta) ?? { hafta: h.hafta, n: 0, dogru: 0 };
+      hafta.set(h.hafta, { hafta: h.hafta, n: o.n + h.n, dogru: o.dogru + (h.n * h.dogruluk) / 100 });
+    }
+    return {
+      ders: ad, cozulen: l.reduce((a, x) => a + x.cozulen, 0),
+      haftalar: [...hafta.values()].sort((a, b) => a.hafta.localeCompare(b.hafta)).map((h) => ({ hafta: h.hafta, n: h.n, dogruluk: Math.round((h.dogru / Math.max(1, h.n)) * 100) })),
+    };
+  }).sort((a, b) => b.cozulen - a.cozulen);
+  const gucluKodlar = new Set(d.guclu.map((k) => k.kod));
+  const zayif = d.zayif.filter((k) => !gucluKodlar.has(k.kod));
   const dk28 = d.gunluk.reduce((a, g) => a + Number(g.dk), 0);
   return (
     <PanelKabugu baslik={d.ad} panel={paneleErisebilir(y, "dershane") ? "dershane" : "ogretmen"} aktif={paneleErisebilir(y, "dershane") ? "/dershane/ogrenciler" : "/ogretmen"}
       yol={<span>{d.sube} · {d.sinif} · {d.takma_ad}</span>}
       sag={<div className="form">{paneleErisebilir(y, "dershane") && <><a className="dugme ikincil" href={`/dershane/rapor/ogrenci/${id}`}>Veli raporu</a><a className="dugme ikincil" href={`/dershane/ogrenci/${id}`}>Hesap</a></>}<EylemDugmesi eylem={zayifKonularaOdev.bind(null, null, id)} etiket="Zayıf konularına ödev ver" /></div>}>
-      <Metrik deger={i?.seviye ?? 1} etiket="Seviye" renk="#7c5cfa" ikon="★" />
-      <Metrik deger={i?.toplam_cevap ?? 0} etiket={`Toplam soru · %${i && i.toplam_cevap ? Math.round((i.toplam_dogru / i.toplam_cevap) * 100) : 0} doğru`} renk="#3fa9f5" ikon="✓" />
-      <Metrik deger={`${dk28} dk`} etiket="Son 28 gün çalışma" renk="#12b76a" ikon="◷" />
-      <section className="kart">
+      <Metrikler sutun={3}>
+        <Metrik deger={i?.seviye ?? 1} etiket="Seviye" renk="#7c5cfa" ikon="yildiz" />
+        <Metrik deger={(i?.toplam_cevap ?? 0).toLocaleString("tr-TR")} etiket={`Toplam soru · %${i && i.toplam_cevap ? Math.round((i.toplam_dogru / i.toplam_cevap) * 100) : 0} doğru`} renk="#3fa9f5" ikon="onay" />
+        <Metrik deger={`${dk28} dk`} etiket="Son 28 gün çalışma" renk="#12b76a" ikon="saat" />
+      </Metrikler>
+      <section className="kart genis">
         <div className="metrik"><Risk puan={d.risk.puan} /><div><strong style={{ fontSize: 18 }}>Risk</strong><span>{d.risk.nedenler.join(" · ") || "Sinyal yok"}</span></div></div>
       </section>
 
@@ -44,8 +61,8 @@ export default async function OgrenciDetay({ params }: { params: Promise<{ id: s
 
       <Kart baslik="Ders bazında doğruluk (8 hafta)">
         <div className="liste" style={{ marginTop: 12 }}>
-          {d.dersler.length === 0 && <p className="bos">Veri yok.</p>}
-          {d.dersler.map((x) => (
+          {dersler.length === 0 && <p className="bos">Veri yok.</p>}
+          {dersler.map((x) => (
             <div key={x.ders} className="satir">
               <div className="esnek"><strong>{x.ders}</strong><div className="soluk kucuk">{x.cozulen} soru</div></div>
               <div style={{ display: "flex", gap: 4, alignItems: "flex-end", height: 34 }}>
@@ -56,10 +73,10 @@ export default async function OgrenciDetay({ params }: { params: Promise<{ id: s
         </div>
       </Kart>
 
-      <Kart baslik="Güçlü ve zayıf kazanımlar">
+      <Kart baslik="Güçlü ve zayıf konular">
         <div className="liste" style={{ marginTop: 12 }}>
-          {d.guclu.map((k) => <div key={k.kod} className="satir"><span className="rozet dogru">güçlü</span><div className="esnek kucuk"><b>{k.kod}</b> {k.aciklama}</div></div>)}
-          {d.zayif.map((k) => <div key={k.kod} className="satir"><span className="rozet yanlis">zayıf</span><div className="esnek kucuk"><b>{k.kod}</b> {k.aciklama}</div></div>)}
+          {d.guclu.map((k) => <div key={k.kod} className="satir"><span className="rozet dogru">güçlü</span><div className="esnek kucuk"><span title={k.kod}>{k.aciklama}</span></div></div>)}
+          {zayif.map((k) => <div key={k.kod} className="satir"><span className="rozet yanlis">zayıf</span><div className="esnek kucuk"><span title={k.kod}>{k.aciklama}</span></div></div>)}
           {d.guclu.length + d.zayif.length === 0 && <p className="bos">Veri yok.</p>}
         </div>
       </Kart>
@@ -88,7 +105,7 @@ export default async function OgrenciDetay({ params }: { params: Promise<{ id: s
             {d.rehberlik.length === 0 && <p className="bos">Henüz not yok.</p>}
             {d.rehberlik.map((n) => (
               <div key={n.id} className="satir" style={{ alignItems: "flex-start" }}>
-                <span className={`rozet ${n.tur === "gorusme" ? "vurgu" : n.tur === "hedef" ? "altin" : ""}`}>{n.tur}</span>
+                <span className={`rozet ${n.tur === "gorusme" ? "vurgu" : n.tur === "hedef" ? "altin" : ""}`}>{n.tur === "gorusme" ? "Görüşme" : n.tur === "hedef" ? "Hedef" : "Not"}</span>
                 <div className="esnek"><div>{n.metin}</div><div className="soluk kucuk">{n.yazar} · {tarih(n.olusturma, true)}{n.plan_tarihi ? ` · plan: ${tarih(n.plan_tarihi, true)}` : ""}</div></div>
               </div>
             ))}

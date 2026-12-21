@@ -112,7 +112,7 @@ export function SoruEditoru({ kazanimlar, ilk, aiAcik }: { aiAcik: boolean; kaza
         <label>Paylaşım<select className="alan" value={g.paylasim} onChange={(e) => ayarla({ paylasim: e.target.value as "kendim" | "dershane" })}><option value="kendim">Yalnız ben</option><option value="dershane">Dershanedeki öğretmenler</option></select></label>
       </div>
       <div className="iki-sutun">
-        <label className="dikey-alan">Soru metni (Markdown + LaTeX: <code>$x^2$</code>, <code>**kalın**</code>)
+        <label className="dikey-alan"><span>Soru metni · matematik için <code>$x^2$</code>, kalın yazı için <code>**kalın**</code></span>
           <textarea className="alan" rows={8} value={g.govde} onChange={(e) => ayarla({ govde: e.target.value })} />
         </label>
         <div className="onizleme"><span className="soluk kucuk">Önizleme</span><div dangerouslySetInnerHTML={{ __html: mdHtml(g.govde || "_Soru metni_") }} /></div>

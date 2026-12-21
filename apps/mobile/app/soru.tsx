@@ -20,6 +20,7 @@ import { Basilabilir, Cubuk, Dugme, Etiket, IkonKutu, Kart, Metin, titret, useSa
 import { useOyun } from "@/lib/oyun";
 import { useOturum } from "@/lib/oturum";
 import { api, ApiHatasi } from "@/lib/api";
+import { konuAdi } from "@/lib/konu";
 import { BOYUT, GRADYAN, OYUN, golge, useTema } from "@/lib/tema";
 
 const ANTRENMAN_SORU = 10;
@@ -268,8 +269,8 @@ export default function SoruEkrani() {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 140, gap: 14, maxWidth: 760, width: "100%", alignSelf: "center" }}>
         {(ekran.ad === "yukleniyor" || ekran.ad === "bekle") && (
           <Animated.View entering={FadeIn} style={{ alignItems: "center", gap: 16, paddingTop: 80 }}>
-            <IkonKutu ikon={Sparkles} renk={tema.vurgu} boyut={72} />
-            <ActivityIndicator color={tema.vurgu} />
+            <IkonKutu ikon={Sparkles} renk={tema.vurguMetin} boyut={72} />
+            <ActivityIndicator color={tema.vurguMetin} />
             <Metin soluk ortala>{ekran.ad === "bekle" ? t("soru.hazirlaniyor") : t("soru.yukleniyor")}</Metin>
           </Animated.View>
         )}
@@ -287,7 +288,7 @@ export default function SoruEkrani() {
         {ekran.ad === "ozet" && (
           <Kart gradyan={[tema.yuzey2, tema.yuzey]}>
             <View style={{ alignItems: "center", gap: 6 }}>
-              <IkonKutu ikon={Target} renk={tema.vurgu} boyut={64} />
+              <IkonKutu ikon={Target} renk={tema.vurguMetin} boyut={64} />
               <Metin tur="baslik" ortala>{t("soru.oturumOzeti")}</Metin>
             </View>
             <View style={{ flexDirection: "row", gap: 10 }}>
@@ -312,10 +313,10 @@ export default function SoruEkrani() {
           <>
             <Animated.View key={soru.id} entering={FadeInDown.duration(380).springify().damping(16)} style={{ gap: 12 }}>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-                <Etiket metin={soru.ders} renk={tema.vurgu} />
-                <Etiket metin={soru.kazanimKodu} renk={tema.soluk} />
+                <Etiket metin={soru.ders} renk={tema.vurguMetin} />
                 {sayac && <Metin tur="kucuk" soluk stil={{ marginLeft: "auto" }}>{sayac}</Metin>}
               </View>
+              <Metin tur="kucuk" soluk numberOfLines={2}>{konuAdi(soru.kazanim)}</Metin>
               <View style={{ padding: 20, borderRadius: 24, backgroundColor: tema.yuzey, borderWidth: 1, borderColor: tema.kenar, ...golge(2, tema.golge) }}>
                 <MatematikMetni md={soru.govdeMd} renk={tema.metin} boyut={BOYUT.soruMetni} />
                 {soru.aiUretimi && <Metin tur="kucuk" soluk stil={{ marginTop: 8, fontSize: 11 }}>{t("ortak.aiEtiketi")}</Metin>}
@@ -395,7 +396,7 @@ export default function SoruEkrani() {
                       </View>
                     )}
                     {sonuc.oyun.klan.savas && sonuc.oyun.klan.savas.etki > 0 && (
-                      <Bildirim ikon={Shield} renk={tema.vurgu} metin={t("klan.savasEtki", { n: Math.round(sonuc.oyun.klan.savas.etki), hak: sonuc.oyun.klan.savas.hak_kalan })} />
+                      <Bildirim ikon={Shield} renk={tema.vurguMetin} metin={t("klan.savasEtki", { n: Math.round(sonuc.oyun.klan.savas.etki), hak: sonuc.oyun.klan.savas.hak_kalan })} />
                     )}
                     {sonuc.oyun.klan.tamamlananGorevler.map((g) => (
                       <Bildirim key={g} ikon={CheckCircle2} renk={tema.dogru} metin={t(`klan.gorev_${g === "toplam_soru" ? "toplam_soru" : "herkes_30"}`, { hedef: "" })} />
@@ -412,13 +413,13 @@ export default function SoruEkrani() {
                 {sonuc.cozumAdimlari.length > 0 && (
                   <Kart vurgu={tema.vurgu} sira={1}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                      <BookOpenCheck size={20} color={tema.vurgu} />
+                      <BookOpenCheck size={20} color={tema.vurguMetin} />
                       <Metin tur="altbaslik">{t("soru.cozum")}</Metin>
                     </View>
                     {sonuc.cozumAdimlari.map((a, i) => (
                       <View key={i} style={{ flexDirection: "row", gap: 10 }}>
                         <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: `${tema.vurgu}26` }}>
-                          <Metin tur="kucuk" renk={tema.vurgu}>{i + 1}</Metin>
+                          <Metin tur="kucuk" renk={tema.vurguMetin}>{i + 1}</Metin>
                         </View>
                         <View style={{ flex: 1 }}><MatematikMetni md={a} renk={tema.metin} boyut={BOYUT.govde} /></View>
                       </View>

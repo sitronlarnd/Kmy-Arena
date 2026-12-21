@@ -3,7 +3,7 @@ import { t } from "@kmy/shared/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import {
-  Award, BookMarked, CalendarCheck, CheckCircle2, ClipboardList, Coins, Crown, Flame, Layers, Megaphone, MessagesSquare, Play, Radio, RotateCcw, ScanLine, ShoppingBag, Snowflake, Sparkles, Target, Trophy, type LucideIcon,
+  Award, BookMarked, CalendarCheck, CheckCircle2, ClipboardList, Coins, Crown, Flame, Layers, Megaphone, MessagesSquare, Play, Radio, RotateCcw, ScanLine, ShoppingBag, Snowflake, Sparkles, Target, TrendingUp, Trophy, type LucideIcon,
 } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
@@ -68,6 +68,14 @@ export default function Arena() {
       return (data ?? []) as Array<{ id: string; ad: string; aciklama: string | null; baslangic: string; bitis: string | null; odul: string | null }>;
     },
   }).data ?? [];
+  const [tumHaberler, setTumHaberler] = useState(false);
+  const haberler = [
+    ...etkinlikler.map((e) => ({
+      id: e.id, etkinlik: true, baslik: e.ad, metin: e.aciklama,
+      ust: `${new Date(e.baslangic).toLocaleString("tr-TR", { day: "numeric", month: "long", weekday: "long", hour: "2-digit", minute: "2-digit" })}${e.odul ? ` · ${t("turnuva.odul", { odul: e.odul })}` : ""}`,
+    })),
+    ...duyurular.map((d) => ({ id: d.id, etkinlik: false, baslik: d.baslik, metin: d.metin, ust: "" })),
+  ];
   const mufredat = useMufredat();
   const dersler = mufredat.data ?? [];
   const tespitler = useTespitler().data;
@@ -146,8 +154,8 @@ export default function Arena() {
               <Flame size={24} color={OYUN.ates} fill={gunlukOran >= 1 ? OYUN.ates : "transparent"} />
             </Halka>
             <View style={{ flex: 1 }}>
-              <Metin tur="etiket" soluk>{t("arena.gunlukHedef")}</Metin>
-              <Metin tur="altbaslik">{t("oyun.gunlukHedef", { n: Math.min(oyun.gunlukSoru, oyun.gunlukHedef), hedef: oyun.gunlukHedef })}</Metin>
+              <Metin tur="altbaslik">{oyun.gunlukSoru >= oyun.gunlukHedef ? t("arena.hedefTamam") : t("arena.hedefKalan", { n: oyun.gunlukHedef - oyun.gunlukSoru })}</Metin>
+              <Metin tur="kucuk" soluk>{t("oyun.gunlukHedef", { n: oyun.gunlukSoru, hedef: oyun.gunlukHedef })}</Metin>
             </View>
           </View>
         </Kart>
@@ -169,34 +177,6 @@ export default function Arena() {
           onPress={() => router.push({ pathname: "/soru", params: { mod: "antrenman", ...(secili ? { dersKodu: secili.kod, baslik: secili.ad } : {}) } })}
         />
       </Nabiz>
-
-      {duyurular.slice(0, 2).map((d, i) => (
-        <Kart key={d.id} sira={3 + i} vurgu={OYUN.buz}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <IkonKutu ikon={Megaphone} renk={OYUN.buz} boyut={36} />
-            <View style={{ flex: 1 }}>
-              <Metin tur="altbaslik" stil={{ fontSize: 15 }}>{d.baslik}</Metin>
-              <Metin tur="kucuk" soluk>{d.metin}</Metin>
-            </View>
-          </View>
-        </Kart>
-      ))}
-
-      {etkinlikler.slice(0, 2).map((e, i) => (
-        <Kart key={e.id} sira={5 + i} vurgu={OYUN.altin}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <IkonKutu ikon={CalendarCheck} renk={OYUN.altin} boyut={36} />
-            <View style={{ flex: 1 }}>
-              <Metin tur="altbaslik" stil={{ fontSize: 15 }}>{e.ad}</Metin>
-              <Metin tur="kucuk" soluk>
-                {new Date(e.baslangic).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}
-                {e.odul ? ` · ${t("turnuva.odul", { odul: e.odul })}` : ""}
-              </Metin>
-              {e.aciklama ? <Metin tur="kucuk">{e.aciklama}</Metin> : null}
-            </View>
-          </View>
-        </Kart>
-      ))}
 
       {odevler.filter((o) => !o.bitti).length > 0 && (
         <>
@@ -292,10 +272,31 @@ export default function Arena() {
         </>
       )}
 
+      {/* Duyuru ve etkinlikler: tek kartta, ikisi açık; gerisi isteyene */}
+      {haberler.length > 0 && (
+        <>
+          <Bolum baslik={t("arena.duyuruEtkinlik")} ikon={Megaphone} />
+          <Kart sira={5}>
+            {(tumHaberler ? haberler : haberler.slice(0, 2)).map((h) => (
+              <View key={h.id} style={{ flexDirection: "row", gap: 12 }}>
+                <IkonKutu ikon={h.etkinlik ? CalendarCheck : Megaphone} renk={h.etkinlik ? OYUN.altinKoyu : OYUN.xp} boyut={36} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Metin tur="altbaslik" stil={{ fontSize: 15, lineHeight: 20 }}>{h.baslik}</Metin>
+                  {h.ust ? <Metin tur="kucuk" renk={tema.metin}>{h.ust}</Metin> : null}
+                  {h.metin ? <Metin tur="kucuk" soluk numberOfLines={tumHaberler ? undefined : 2}>{h.metin}</Metin> : null}
+                </View>
+              </View>
+            ))}
+            {haberler.length > 2 && <Dugme kucuk tur="hayalet" baslik={tumHaberler ? t("arena.dahaAz") : t("arena.tumunuGoster", { n: haberler.length })} onPress={() => setTumHaberler(!tumHaberler)} />}
+          </Kart>
+        </>
+      )}
+
       {ogrenci && (
         <>
           <Bolum baslik={t("arena.kesfet")} ikon={Layers} />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+            <Kisayol sira={6} ikon={TrendingUp} renk={tema.dogru} baslik={t("arena.gelisim")} alt={t("arena.gelisimAlt")} onPress={() => router.push("/gelisim")} />
             <Kisayol sira={7} ikon={Trophy} renk={lig.renk} baslik={t("oyun.lig")} alt={lig.ad} onPress={() => router.push("/lig")} />
             <Kisayol sira={8} ikon={BookMarked} renk="#FF7AB6" baslik={t("arena.hataDefteri")} alt={t("arena.kayit", { n: hatalar.length })} onPress={() => router.push("/hata-defteri")} />
             <Kisayol sira={9} ikon={ShoppingBag} renk={OYUN.altin} baslik={t("oyun.magaza")} onPress={() => router.push("/magaza")} />

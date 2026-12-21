@@ -83,10 +83,33 @@ export function golge(seviye: 1 | 2 | 3 = 1, renk = "#000"): ViewStyle {
   }) as ViewStyle;
 }
 
+/** #rrggbb rengini beyaza doğru açar (o: 0-1). */
+export function aciklastir(hex: string, o: number): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  if (hex.length !== 7 || Number.isNaN(n)) return hex;
+  const k = [n >> 16, (n >> 8) & 255, n & 255].map((c) => Math.round(c + (255 - c) * o));
+  return `#${k.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+function parlaklik(hex: string): number {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const [r = 0, g = 0, b = 0] = [n >> 16, (n >> 8) & 255, n & 255].map((c) => {
+    const x = c / 255;
+    return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+/** Dershane rengi koyu zeminde okunmuyorsa yazı/ikon için açılmış hâli (kontrast ≥ 4,5). */
+function okunurVurgu(hex: string, koyu: boolean): string {
+  if (!koyu) return hex;
+  let r = hex;
+  for (let o = 0.1; o < 0.8 && (parlaklik(r) + 0.05) / 0.062 < 5; o += 0.1) r = aciklastir(hex, o);
+  return r;
+}
+
 export function useTema() {
   const koyu = useColorScheme() !== "light";
   const vurgu = useOturum((s) => s.dershane?.ana_renk) ?? "#7C5CFA";
   const r = koyu ? KOYU : ACIK;
-  return { ...r, vurgu, vurguGradyan: [vurgu, GRADYAN.vurgu[1]] as const, koyu };
+  return { ...r, vurgu, vurguMetin: okunurVurgu(vurgu, koyu), vurguGradyan: [vurgu, GRADYAN.vurgu[1]] as const, koyu };
 }
 export type Tema = ReturnType<typeof useTema>;

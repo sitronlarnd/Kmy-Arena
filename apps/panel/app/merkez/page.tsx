@@ -1,4 +1,4 @@
-import { Kart, Metrik, PanelKabugu } from "@/bilesenler/PanelKabugu";
+import { Kart, Metrik, Metrikler, PanelKabugu } from "@/bilesenler/PanelKabugu";
 import { onceKac, tarih } from "@/lib/panel";
 import { servis } from "@/lib/servis";
 import { merkezYetkisi, paneliKoru } from "@/lib/yetki";
@@ -22,12 +22,14 @@ export default async function Merkez() {
   const maliyetTl = kur ? o.ai_maliyet_ay * kur : null;
   return (
     <PanelKabugu baslik="Genel bakış" panel="merkez" aktif="/merkez">
-      <Metrik deger={`${o.aktif} / ${o.dershane}`} etiket={`Aktif dershane · ${o.pilot} pilot`} renk="#7c5cfa" ikon="▦" />
-      <Metrik deger={tl(o.ogrenci)} etiket={`Öğrenci · günlük ${tl(o.gunluk_aktif)} / haftalık ${tl(o.haftalik_aktif)} aktif`} renk="#3fa9f5" ikon="☺" />
-      <Metrik deger={tl(o.bugun_soru)} etiket="Bugün çözülen soru" renk="#12b76a" ikon="✓" />
-      <Metrik deger={`${tl(o.mrr)} ₺`} etiket="Aylık yinelenen gelir (MRR)" renk="#f5a400" ikon="₺" />
-      <Metrik deger={usd(o.ai_maliyet_ay)} etiket={`Bu ay KMYAI maliyeti${o.fiyatsiz_model ? ` · ${o.fiyatsiz_model} modelin fiyatı girilmemiş` : ""}`} renk="#ff6a3d" ikon="✦" />
-      <Metrik deger={maliyetTl === null ? "—" : `%${o.mrr ? Math.round(((o.mrr - maliyetTl) / o.mrr) * 100) : 0}`} etiket={maliyetTl === null ? "Brüt marj (USD_TL_KURU tanımlayın)" : "Brüt marj (MRR − AI maliyeti)"} renk="#12b76a" ikon="↗" />
+      <Metrikler sutun={3}>
+        <Metrik deger={`${o.aktif} / ${o.dershane}`} etiket={`Aktif dershane · ${o.pilot} pilot`} renk="#7c5cfa" ikon="bina" />
+        <Metrik deger={tl(o.ogrenci)} etiket={`Öğrenci · günlük ${tl(o.gunluk_aktif)} / haftalık ${tl(o.haftalik_aktif)} aktif`} renk="#3fa9f5" ikon="kisi" />
+        <Metrik deger={tl(o.bugun_soru)} etiket="Bugün çözülen soru" renk="#12b76a" ikon="onay" />
+        <Metrik deger={`${tl(o.mrr)} ₺`} etiket="Aylık yinelenen gelir (MRR)" renk="#f5a400" ikon="para" />
+        <Metrik deger={usd(o.ai_maliyet_ay)} etiket={`Bu ay KMYAI maliyeti${o.fiyatsiz_model ? ` · ${o.fiyatsiz_model} modelin fiyatı girilmemiş` : ""}`} renk="#ff6a3d" ikon="yildizlar" />
+        <Metrik deger={maliyetTl === null ? "—" : `%${o.mrr ? Math.round(((o.mrr - maliyetTl) / o.mrr) * 100) : 0}`} etiket={maliyetTl === null ? "Brüt marj (USD_TL_KURU tanımlayın)" : "Brüt marj (MRR − AI maliyeti)"} renk="#12b76a" ikon="artis" />
+      </Metrikler>
       <Kart genis baslik="Dershaneler" aciklama="Sağlık skoru: aktiflik, öğretmen kullanımı, ödeme durumu, destek talepleri ve lisans bitişinden hesaplanır; 50 altı kaybetme riski.">
         <div className="kaydir">
           <table className="tablo">

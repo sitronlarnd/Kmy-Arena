@@ -1,6 +1,6 @@
 import { modelFiyat, sistemKaydet } from "@/app/merkez/merkez-eylemleri";
 import { KayitFormu } from "@/bilesenler/Kayit";
-import { Kart, Metrik, PanelKabugu } from "@/bilesenler/PanelKabugu";
+import { Kart, Metrik, Metrikler, PanelKabugu } from "@/bilesenler/PanelKabugu";
 import { servis } from "@/lib/servis";
 import { merkezYetkisi, paneliKoru } from "@/lib/yetki";
 
@@ -25,12 +25,14 @@ export default async function Sistem() {
   const tumModeller = [...new Set([...kullanilan, ...fl.keys()])].sort();
   return (
     <PanelKabugu baslik="Sistem ve sürüm" panel="merkez" aktif="/merkez/sistem">
-      <Metrik deger={h.esz_kullanici} etiket={`Son 5 dk aktif öğrenci · ${h.aktif_duello} süren düello`} renk="#7c5cfa" ikon="◉" />
-      <Metrik deger={h.saatlik_cevap} etiket="Son 1 saatte cevap" renk="#12b76a" ikon="✓" />
-      <Metrik deger={`%${h.ai_hata_orani ?? 0}`} etiket={`AI hata oranı (24 s) · ${h.ai_istek_24s} istek · p50 ${Math.round(h.ai_p50_ms ?? 0)} ms · p95 ${Math.round(h.ai_p95_ms ?? 0)} ms`} renk="#ff6a3d" ikon="✦" />
-      <Metrik deger={h.havuz_dogrulanmis.toLocaleString("tr-TR")} etiket={`Doğrulanmış soru · 24 s: ${h.havuz_24s_uretim} üretim, ${h.havuz_24s_red} ret`} renk="#3fa9f5" ikon="▤" />
-      <Metrik deger={`${h.veritabani_mb} MB`} etiket={`Veritabanı · ${h.bildirim_bekleyen} bildirim kuyrukta`} renk="#f5a400" ikon="▦" />
-      <Metrik deger={h.acik_sikayet + h.acik_destek} etiket={`${h.acik_sikayet} açık şikâyet · ${h.acik_destek} destek`} renk="#e5354f" ikon="!" />
+      <Metrikler sutun={3}>
+        <Metrik deger={h.esz_kullanici} etiket={`Son 5 dk aktif öğrenci · ${h.aktif_duello} süren düello`} renk="#7c5cfa" ikon="canli" />
+        <Metrik deger={h.saatlik_cevap} etiket="Son 1 saatte cevap" renk="#12b76a" ikon="onay" />
+        <Metrik deger={`%${h.ai_hata_orani ?? 0}`} etiket={`AI hata oranı (24 s) · ${h.ai_istek_24s} istek · p50 ${Math.round(h.ai_p50_ms ?? 0)} ms · p95 ${Math.round(h.ai_p95_ms ?? 0)} ms`} renk="#ff6a3d" ikon="yildizlar" />
+        <Metrik deger={h.havuz_dogrulanmis.toLocaleString("tr-TR")} etiket={`Doğrulanmış soru · 24 s: ${h.havuz_24s_uretim} üretim, ${h.havuz_24s_red} ret`} renk="#3fa9f5" ikon="arsiv" />
+        <Metrik deger={`${h.veritabani_mb} MB`} etiket={`Veritabanı · ${h.bildirim_bekleyen} bildirim kuyrukta`} renk="#f5a400" ikon="bina" />
+        <Metrik deger={h.acik_sikayet + h.acik_destek} etiket={`${h.acik_sikayet} açık şikâyet · ${h.acik_destek} destek`} renk="#e5354f" ikon="uyari" />
+      </Metrikler>
       <Kart baslik="Uygulama sürümü ve bakım" aciklama="En düşük sürümün altındaki uygulamalar “güncelleme zorunlu” ekranı gösterir. Bakım modu öğrenci uygulamasını kapatır ve mesajı gösterir. Duyuru, uygulamanın üstünde bant olarak görünür.">
         <KayitFormu eylem={sistemKaydet} dugme="Kaydet">
           <label className="kucuk soluk">En düşük sürüm <input name="min_surum" defaultValue={ua?.min_surum as string} className="alan" style={{ width: 100 }} /></label>

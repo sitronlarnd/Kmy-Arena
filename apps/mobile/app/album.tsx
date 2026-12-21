@@ -2,27 +2,29 @@ import type { Ustalik } from "@kmy/shared";
 import { t } from "@kmy/shared/i18n";
 import { LinearGradient } from "expo-linear-gradient";
 import { Stack } from "expo-router";
-import { Crown, HelpCircle, Medal, Star } from "lucide-react-native";
+import { Crown, Medal, Star } from "lucide-react-native";
 import { View } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 import { Ekran } from "@/bilesenler/Ekran";
 import { Cubuk, Etiket, Kart, Metin } from "@/bilesenler/ui";
+import { konuAdi } from "@/lib/konu";
 import { useBeceriler, useMufredat } from "@/lib/sorgular";
 import { GRADYAN, OYUN, useTema } from "@/lib/tema";
 
 const KART: Record<Exclude<Ustalik, "kesfedilmedi">, { renk: readonly [string, string]; ikon: typeof Star }> = {
-  bronz: { renk: ["#E0A26B", "#8A4B1C"], ikon: Medal },
-  gumus: { renk: ["#E6ECF5", "#6D7A93"], ikon: Star },
-  altin: { renk: ["#FFE07A", "#C77B00"], ikon: Crown },
+  bronz: { renk: ["#C27A42", "#7F4417"], ikon: Medal },
+  gumus: { renk: ["#8C9AB3", "#55627B"], ikon: Star },
+  altin: { renk: ["#D99A00", "#A86200"], ikon: Crown },
 };
 
 /** Kazanım kart albümü: Bronz/Gümüş/Altın olan kazanımın kartı albüme girer. Kartın tek kaynağı soru çözmek. */
 export default function Album() {
   const tema = useTema();
   const dersler = useMufredat().data ?? [];
-  const beceri = useBeceriler().data ?? new Map();
+  const beceriler = useBeceriler();
+  const beceri = beceriler.data ?? new Map();
   return (
-    <Ekran baslik={t("oyun.album")} altBaslik={t("oyun.albumAciklama")}>
+    <Ekran baslik={t("oyun.album")} altBaslik={t("oyun.albumAciklama")} yukleniyor={beceriler.isLoading}>
       <Stack.Screen options={{ headerShown: false }} />
       {dersler.map((d, di) => {
         const kazanimlar = d.uniteler.flatMap((u) => u.kazanimlar);
@@ -36,27 +38,26 @@ export default function Album() {
               <Metin tur="kucuk" soluk>{toplanan}/{kazanimlar.length}</Metin>
             </View>
             <Cubuk oran={toplanan / Math.max(1, kazanimlar.length)} gradyan={GRADYAN.altin} yukseklik={8} />
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
               {kazanimlar.map((k, i) => {
                 const u: Ustalik = beceri.get(k.id)?.ustalik ?? "kesfedilmedi";
-                if (u === "kesfedilmedi") {
-                  return (
-                    <View key={k.id} accessibilityLabel={`${k.kod} ${t("harita.ustalik.kesfedilmedi")}`}
-                      style={{ width: 58, height: 80, borderRadius: 10, borderWidth: 1.5, borderStyle: "dashed", borderColor: tema.kenar, alignItems: "center", justifyContent: "center" }}>
-                      <HelpCircle size={18} color={tema.kenar} />
-                    </View>
-                  );
-                }
+                if (u === "kesfedilmedi") return null;
                 const x = KART[u];
                 return (
-                  <Animated.View key={k.id} entering={ZoomIn.delay(Math.min(i, 20) * 25).springify()} accessibilityLabel={`${k.kod} ${t(`harita.ustalik.${u}`)}`}>
-                    <LinearGradient colors={x.renk} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 58, height: 80, borderRadius: 10, alignItems: "center", justifyContent: "center", gap: 4, padding: 3, borderWidth: 1.5, borderColor: "#ffffff66" }}>
-                      <x.ikon size={20} color="#fff" fill="#ffffff44" />
-                      <Metin tur="kucuk" renk="#fff" ortala numberOfLines={2} stil={{ fontSize: 8, lineHeight: 10 }}>{k.kod}</Metin>
+                  <Animated.View key={k.id} entering={ZoomIn.delay(Math.min(i, 20) * 25).springify()} accessibilityLabel={`${konuAdi(k.aciklama)}, ${t(`harita.ustalik.${u}`)}`} style={{ flexBasis: "30%", flexGrow: 1, minWidth: 92, maxWidth: "48%" }}>
+                    <LinearGradient colors={x.renk} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ minHeight: 124, borderRadius: 14, alignItems: "center", gap: 6, padding: 10, borderWidth: 1.5, borderColor: "#ffffff66" }}>
+                      <x.ikon size={24} color="#fff" fill="#ffffff44" />
+                      <Metin tur="kucuk" renk="#fff" ortala numberOfLines={5} stil={{ fontSize: 11, lineHeight: 14 }}>{konuAdi(k.aciklama)}</Metin>
                     </LinearGradient>
                   </Animated.View>
                 );
               })}
+              {toplanan < kazanimlar.length && (
+                <View style={{ flexBasis: "30%", flexGrow: 1, minWidth: 92, minHeight: 124, borderRadius: 14, borderWidth: 1.5, borderStyle: "dashed", borderColor: tema.kenar, alignItems: "center", justifyContent: "center", padding: 10 }}>
+                  <Metin tur="baslik" soluk>+{kazanimlar.length - toplanan}</Metin>
+                  <Metin tur="kucuk" soluk ortala stil={{ fontSize: 11, lineHeight: 14 }}>{t("oyun.albumKalan")}</Metin>
+                </View>
+              )}
             </View>
           </Kart>
         );

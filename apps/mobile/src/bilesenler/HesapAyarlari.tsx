@@ -16,7 +16,7 @@ function Satir({ ikon, baslik, aciklama, deger, degis }: { ikon: LucideIcon; bas
   const tema = useTema();
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-      <IkonKutu ikon={ikon} renk={tema.vurgu} boyut={38} />
+      <IkonKutu ikon={ikon} renk={tema.vurguMetin} boyut={38} />
       <View style={{ flex: 1 }}>
         <Metin tur="altbaslik">{baslik}</Metin>
         {aciklama ? <Metin tur="kucuk" soluk>{aciklama}</Metin> : null}

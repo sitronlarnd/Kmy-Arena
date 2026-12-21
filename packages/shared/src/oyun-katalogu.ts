@@ -272,7 +272,7 @@ export interface GorevSablonu {
 
 export const GOREV_SABLONLARI: readonly GorevSablonu[] = [
   // Günlük (biri her zaman zayıf konu)
-  { kod: "zayif_konu", tur: "gunluk", baslik: "Zayıf konun {kazanim}'dan {hedef} soru çöz", olcut: "kazanim", hedef: 5, xp: 40, altin: 30 },
+  { kod: "zayif_konu", tur: "gunluk", baslik: "Zayıf konundan {hedef} soru çöz: {kazanim}", olcut: "kazanim", hedef: 5, xp: 40, altin: 30 },
   { kod: "soru_10", tur: "gunluk", baslik: "{hedef} soru çöz", olcut: "soru", hedef: 10, xp: 30, altin: 30 },
   { kod: "dogru_8", tur: "gunluk", baslik: "{hedef} doğru cevap ver", olcut: "dogru", hedef: 8, xp: 30, altin: 30 },
   { kod: "ardisik_5", tur: "gunluk", baslik: "Üst üste {hedef} doğru yap", olcut: "ardisik", hedef: 5, xp: 30, altin: 30 },
@@ -311,7 +311,7 @@ function gorevYap(s: GorevSablonu, hedef: number, parametre: Record<string, stri
 
 export interface GunlukGorevGirdisi {
   /** En zayıf (θ en düşük) kazanım; yoksa çalışılacak ilk kazanım */
-  zayifKazanim: { id: string; kod: string } | null;
+  zayifKazanim: { id: string; kod: string; /** Ünite adı; görev başlığında kod yerine bu görünür */ ad?: string } | null;
   vadesiGelenTekrar: number;
   /** Bugün seri kırıldıysa önceki seri uzunluğu */
   kirilanSeri: number;
@@ -326,7 +326,7 @@ export interface GunlukGorevGirdisi {
 export function gunlukGorevleriSec(g: GunlukGorevGirdisi, rastgele: () => number = Math.random): UretilenGorev[] {
   const sonuc: UretilenGorev[] = [];
   if (g.zayifKazanim) {
-    sonuc.push(gorevYap(sablon("zayif_konu"), 5, { kazanimId: g.zayifKazanim.id }, { kazanim: g.zayifKazanim.kod }));
+    sonuc.push(gorevYap(sablon("zayif_konu"), 5, { kazanimId: g.zayifKazanim.id }, { kazanim: g.zayifKazanim.ad ?? g.zayifKazanim.kod }));
   }
   const havuz = ["soru_10", "dogru_8", "ardisik_5", "zor_3", "ipucusuz_5", ...(g.vadesiGelenTekrar >= 3 ? ["tekrar_3", "tekrar_3"] : [])];
   while (sonuc.length < 3 && havuz.length > 0) {

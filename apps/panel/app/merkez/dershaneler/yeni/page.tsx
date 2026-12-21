@@ -1,3 +1,4 @@
+import { bugunIstanbul } from "@/lib/panel";
 import { dershaneOlustur } from "@/app/merkez/eylemler";
 import { KayitFormu } from "@/bilesenler/Kayit";
 import { Kart, PanelKabugu } from "@/bilesenler/PanelKabugu";
@@ -16,8 +17,8 @@ export default async function YeniDershane({ searchParams }: { searchParams: Pro
     teklif ? s.from("teklif").select("dershane_adi, sehir, yetkili, eposta, ogrenci_sayisi, pilot_talebi").eq("id", teklif).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const [yAd = "", ...ySoyad] = ((t?.yetkili as string) ?? "").split(" ");
-  const bugun = new Date().toISOString().slice(0, 10);
-  const otuz = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+  const bugun = bugunIstanbul();
+  const otuz = bugunIstanbul(30);
   return (
     <PanelKabugu baslik="Yeni dershane" panel="merkez" aktif="/merkez/dershaneler" yol={<><a href="/merkez/dershaneler">Dershaneler</a> › Yeni</>}>
       <Kart genis>

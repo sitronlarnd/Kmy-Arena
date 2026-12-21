@@ -4,7 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router, Stack } from "expo-router";
 import { CheckCircle2, Image as ImageIcon, Lightbulb, MessageCircle, Plus } from "lucide-react-native";
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 import { Ekran } from "@/bilesenler/Ekran";
 import { Basilabilir, Cip, Dugme, Etiket, Kart, Metin } from "@/bilesenler/ui";
@@ -37,6 +37,7 @@ export default function ToplulukAkisi() {
           <Cip baslik={t("topluluk.filtre_hepsi")} secili={dersId === null} onPress={() => setDersId(null)} renk={OYUN.elmas} />
           {dersler.map((d) => <Cip key={d.id} baslik={d.ad} secili={dersId === d.id} onPress={() => setDersId(d.id)} renk={OYUN.elmas} />)}
         </ScrollView>
+        {q.isLoading && <ActivityIndicator color={tema.vurguMetin} size="large" style={{ marginTop: 40 }} />}
         {q.isSuccess && q.data.length === 0 && (
           <Kart><Metin soluk ortala>{t("topluluk.bos")}</Metin></Kart>
         )}
@@ -44,7 +45,6 @@ export default function ToplulukAkisi() {
           <Kart key={s.id} sira={Math.min(i, 8)} vurgu={s.durum === "cozuldu" ? tema.dogru : s.benim ? tema.vurgu : undefined} onPress={() => router.push(`/topluluk/${s.id}`)}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Etiket metin={s.ders} renk={OYUN.elmas} />
-              {s.kazanim_kod && <Etiket metin={s.kazanim_kod} renk={tema.soluk} />}
               <Metin tur="kucuk" soluk stil={{ marginLeft: "auto" }}>{ne_zaman(s.olusturma)}</Metin>
             </View>
             <Metin numberOfLines={3}>{s.metin}</Metin>

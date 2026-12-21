@@ -33,6 +33,7 @@ export default async function Moderasyon({ searchParams }: { searchParams: Promi
           ))}
         </tbody></table>
       </Kart>
+      <div className="ikili">
       <Kart baslik="Yasaklı kelimeler" aciklama="Uygulamadaki yerleşik filtreye ek. Virgül veya satırla birden çok kelime; dershane seçilirse yalnız o dershanede.">
         <KayitFormu eylem={kelimeEkle} dugme="Ekle">
           <input name="kelime" required placeholder="kelime1, kelime2" className="alan" />
@@ -60,6 +61,7 @@ export default async function Moderasyon({ searchParams }: { searchParams: Promi
           <p key={k.id} className="kucuk"><b>{k.ad} {k.soyad}</b> · {k.dershane?.ad} · {k.sosyal_kisit_bitis ? `sosyal ${tarih(k.sosyal_kisit_bitis)} tarihine dek kapalı` : ""}{k.puan_donduruldu ? " · puan donduruldu" : ""} — {k.kisit_gerekce}</p>
         ))}
       </Kart>
+      </div>
     </PanelKabugu>
   );
 }

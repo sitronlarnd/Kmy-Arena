@@ -51,6 +51,7 @@ export default async function Odul() {
           ))}
         </tbody></table>
       </Kart>
+      <div className="ikili">
       <Kart baslik="Ödül ver" aciklama="Sezon/ay birincileri, etkinlik kazananları… Turnuva şampiyonları ödül tanımlıysa listeye kendiliğinden düşer.">
         <KayitFormu eylem={odulEkle} dugme="Kaydet">
           <select name="kaynak" className="alan">{Object.entries(KAYNAK).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>
@@ -62,6 +63,7 @@ export default async function Odul() {
       <Kart baslik="Bu ayın sınıf birincileri (öneri)" aciklama="Ligde bu ay en çok XP kazanan öğrenci">
         <table className="tablo"><tbody>{((oneriler ?? []) as { sinif: string; ad: string; xp: number }[]).map((x) => <tr key={x.sinif}><td>{x.sinif}</td><td><b>{x.ad}</b></td><td>{x.xp} XP</td></tr>)}</tbody></table>
       </Kart>
+      </div>
       <Kart genis baslik="Kazananlar ve teslim takibi">
         <table className="tablo">
           <thead><tr><th>Kazanan</th><th>Başlık</th><th>Kaynak</th><th>Ödül</th><th>Durum</th></tr></thead>

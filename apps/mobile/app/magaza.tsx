@@ -3,13 +3,11 @@ import { ESYALAR, ROZETLER, type EsyaTuru } from "@kmy/shared";
 import { t, type MetinAnahtari } from "@kmy/shared/i18n";
 import { Stack, router } from "expo-router";
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Coins, Snowflake, Sparkles, Zap } from "lucide-react-native";
 import { Avatar } from "@/bilesenler/sanat";
-import { IkonKutu } from "@/bilesenler/ui";
-import { Dugme } from "@/bilesenler/Dugme";
+import { Bolum, Dugme, IkonKutu, Kart, Metin } from "@/bilesenler/ui";
 import { Ekran } from "@/bilesenler/Ekran";
-import { Kart } from "@/bilesenler/Kart";
 import { api, ApiHatasi } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 import { useOyun, useOyunYenile } from "@/lib/oyun";
@@ -60,41 +58,41 @@ export default function Magaza() {
 
   return (
     <Ekran baslik={t("oyun.magaza")}>
-      <Stack.Screen options={{ headerShown: true, title: t("oyun.magaza"), headerStyle: { backgroundColor: tema.yuzey }, headerTintColor: tema.metin }} />
+      <Stack.Screen options={{ headerShown: false }} />
       <Kart>
         <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
           <Avatar tur={kar?.tur} seviye={oyun?.seviye} cerceve={kar?.cerceve} arkaPlan={kar?.arka_plan} kostum={kar?.kostum} boyut={72} />
           <View style={{ flex: 1, gap: 4 }}>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><Coins size={22} color={OYUN.altin} fill={`${OYUN.altin}55`} /><Text style={{ color: tema.metin, fontSize: 22, fontWeight: "900" }}>{oyun?.altin ?? 0}</Text></View>
-            <Text style={{ color: tema.soluk, fontSize: 13 }}>{t("oyun.magazaAciklama")}</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}><Coins size={22} color={OYUN.altin} fill={`${OYUN.altin}55`} /><Metin tur="baslik">{(oyun?.altin ?? 0).toLocaleString("tr-TR")}</Metin></View>
+            <Metin tur="kucuk" soluk>{t("oyun.magazaAciklama")}</Metin>
           </View>
         </View>
         {!kar && <Dugme baslik={t("oyun.karakterSec")} onPress={() => router.push("/karakter")} />}
         {kar && <Dugme ikincil baslik={t("oyun.karakterSec")} onPress={() => router.push("/karakter")} />}
       </Kart>
-      {mesaj && <Text style={{ color: tema.yanlis }}>{mesaj}</Text>}
+      {mesaj && <Metin renk={tema.yanlis}>{mesaj}</Metin>}
 
       {(() => {
         const d = esyalar.find((e) => e.tur === "seri_dondurucu");
         if (!d) return null;
         return (
           <Kart>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><IkonKutu ikon={Snowflake} renk={OYUN.buz} /><Text style={{ color: tema.metin, fontWeight: "700", flex: 1 }}>{d.ad} · {t("oyun.dondurucu", { n: oyun?.dondurucu ?? 0 })}/2</Text></View>
-            <Dugme baslik={t("oyun.satinAl", { fiyat: d.fiyat })} yukleniyor={mesgul === d.kod} onPress={() => void islem(d.kod, "/api/oyun/satin-al", { kod: d.kod })} />
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><IkonKutu ikon={Snowflake} renk={OYUN.buz} /><View style={{ flex: 1 }}><Metin tur="altbaslik">{d.ad}</Metin><Metin tur="kucuk" soluk>{t("oyun.dondurucuAciklama", { n: oyun?.dondurucu ?? 0 })}</Metin></View></View>
+            <Dugme tur="altin" ikon={Coins} baslik={t("oyun.satinAl", { fiyat: d.fiyat })} yukleniyor={mesgul === d.kod} onPress={() => void islem(d.kod, "/api/oyun/satin-al", { kod: d.kod })} />
           </Kart>
         );
       })()}
 
       {GRUPLAR.map((g) => (
         <View key={g.tur} style={{ gap: 8 }}>
-          <Text accessibilityRole="header" style={{ color: tema.metin, fontSize: 18, fontWeight: "800" }}>{t(g.anahtar)}</Text>
+          <Bolum baslik={t(g.anahtar)} />
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
             {esyalar.filter((e) => e.tur === g.tur).map((e) => {
               const var_ = sahip.has(e.kod);
               const kusanili = kar?.[g.tur as "kostum" | "cerceve" | "arka_plan" | "duello_efekti"] === e.kod;
               const kilitli = Boolean(e.minSeviye && (oyun?.seviye ?? 1) < e.minSeviye);
               return (
-                <View key={e.kod} style={{ width: 160, padding: 12, gap: 6, borderRadius: BOYUT.yaricap, borderWidth: 2, borderColor: kusanili ? tema.vurgu : tema.kenar, backgroundColor: tema.yuzey }}>
+                <View key={e.kod} style={{ flexBasis: "46%", flexGrow: 1, maxWidth: "49%", padding: 12, gap: 8, borderRadius: BOYUT.yaricap, borderWidth: 2, borderColor: kusanili ? tema.vurgu : tema.kenar, backgroundColor: tema.yuzey }}>
                   <View style={{ height: 76, borderRadius: 14, alignItems: "center", justifyContent: "center", backgroundColor: tema.zemin }}>
                     {g.tur === "duello_efekti" ? (
                       e.kod === "efekt_yildirim" ? <Zap size={36} color={OYUN.altin} fill={`${OYUN.altin}55`} /> : <Sparkles size={36} color={OYUN.xp} />
@@ -103,19 +101,19 @@ export default function Magaza() {
                         kostum={g.tur === "kostum" ? e.kod : null} cerceve={g.tur === "cerceve" ? e.kod : null} arkaPlan={g.tur === "arka_plan" ? e.kod : null} />
                     )}
                   </View>
-                  <Text style={{ color: tema.metin, fontWeight: "700" }}>{e.ad}</Text>
+                  <Metin tur="kucuk" stil={{ fontSize: 14 }} numberOfLines={1}>{e.ad}</Metin>
                   {var_ ? (
                     kusanili ? (
-                      <Dugme ikincil baslik={t("oyun.cikar")} yukleniyor={mesgul === e.kod} onPress={() => void islem(e.kod, "/api/oyun/kusan", { tur: g.tur, kod: null })} />
+                      <Dugme kucuk ikincil baslik={t("oyun.cikar")} yukleniyor={mesgul === e.kod} onPress={() => void islem(e.kod, "/api/oyun/kusan", { tur: g.tur, kod: null })} />
                     ) : (
-                      <Dugme baslik={t("oyun.kusan")} yukleniyor={mesgul === e.kod} pasif={!kar} onPress={() => void islem(e.kod, "/api/oyun/kusan", { tur: g.tur, kod: e.kod })} />
+                      <Dugme kucuk baslik={t("oyun.kusan")} yukleniyor={mesgul === e.kod} pasif={!kar} onPress={() => void islem(e.kod, "/api/oyun/kusan", { tur: g.tur, kod: e.kod })} />
                     )
                   ) : e.rozetle ? (
-                    <Text style={{ color: tema.soluk, fontSize: 12 }}>{t("oyun.rozetleKazanilir")}</Text>
+                    <Metin tur="kucuk" soluk stil={{ minHeight: 38 }}>{t("oyun.rozetleKazanilir")}</Metin>
                   ) : kilitli ? (
-                    <Text style={{ color: tema.soluk, fontSize: 12 }}>{t("oyun.seviyeGerek", { n: e.minSeviye ?? 0 })}</Text>
+                    <Metin tur="kucuk" soluk stil={{ minHeight: 38 }}>{t("oyun.seviyeGerek", { n: e.minSeviye ?? 0 })}</Metin>
                   ) : (
-                    <Dugme baslik={t("oyun.satinAl", { fiyat: e.fiyat })} yukleniyor={mesgul === e.kod} pasif={(oyun?.altin ?? 0) < e.fiyat} onPress={() => void islem(e.kod, "/api/oyun/satin-al", { kod: e.kod })} />
+                    <Dugme kucuk tur="altin" ikon={Coins} baslik={String(e.fiyat)} yukleniyor={mesgul === e.kod} pasif={(oyun?.altin ?? 0) < e.fiyat} onPress={() => void islem(e.kod, "/api/oyun/satin-al", { kod: e.kod })} />
                   )}
                 </View>
               );
@@ -124,9 +122,9 @@ export default function Magaza() {
         </View>
       ))}
 
-      <Text accessibilityRole="header" style={{ color: tema.metin, fontSize: 18, fontWeight: "800" }}>{t("oyun.unvan")}</Text>
+      <Bolum baslik={t("oyun.unvan")} />
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {unvanlar.length === 0 && <Text style={{ color: tema.soluk }}>{t("oyun.unvanYok")}</Text>}
+        {unvanlar.length === 0 && <Metin soluk>{t("oyun.unvanYok")}</Metin>}
         {unvanlar.map((r) => {
           const aktif = kar?.unvan === r.unvan;
           return (

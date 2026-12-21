@@ -81,7 +81,7 @@ export default async function Ekip() {
                         <div key={x.sinif_id as string} className="kucuk" style={{ display: "flex", gap: 6, alignItems: "center" }}>
                           <span className="rozet">{sinifAd[x.sinif_id as string] ?? "?"}</span>
                           <span className="soluk">{(x.ders_ids as string[] | null)?.map((d) => dersAd[d]).join(", ") ?? "tüm dersler"}</span>
-                          <KayitDugmesi eylem={atamaKaldir.bind(null, p.id as string, x.sinif_id as string)} etiket="×" tur="ikincil" />
+                          <KayitDugmesi eylem={atamaKaldir.bind(null, p.id as string, x.sinif_id as string)} etiket="×" tur="ikincil simge" />
                         </div>
                       ))}
                       {r.some((x) => x.rol_kod === "ogretmen") ? null : a.length === 0 ? <span className="soluk">—</span> : null}

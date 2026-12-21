@@ -1,14 +1,32 @@
 import { t } from "@kmy/shared/i18n";
 import { LinearGradient } from "expo-linear-gradient";
+import { router, useSegments } from "expo-router";
+import { ArrowLeft } from "lucide-react-native";
 import type { ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Metin } from "./ui";
+import { Basilabilir, Metin } from "./ui";
 import { BOYUT, useTema } from "@/lib/tema";
 
-/** Ekran iskeleti: üstte vurgu renginden zemine akan hafif degrade hâle, büyük başlık. */
-export function Ekran({ baslik, altBaslik, sag, children, baslikGizli }: { baslik: string; altBaslik?: string; sag?: ReactNode; children?: ReactNode; baslikGizli?: boolean }) {
+/** Geri düğmesi: geçmiş yoksa (bildirimden ya da adresten açıldıysa) ana ekrana döner. */
+export function Geri() {
   const tema = useTema();
+  return (
+    <Basilabilir onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} etiket={t("ortak.geri")}>
+      <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: tema.yuzey, borderWidth: 1, borderColor: tema.kenar }}>
+        <ArrowLeft size={22} color={tema.metin} strokeWidth={2.4} />
+      </View>
+    </Basilabilir>
+  );
+}
+
+const KOK_BOLUMLER = ["(sekmeler)", "(auth)", "veli", "yonetim", "sifre"];
+
+/** Ekran iskeleti: üstte vurgu renginden zemine akan hafif degrade hâle, büyük başlık. Sekme dışı ekranlarda geri düğmesi çıkar. */
+export function Ekran({ baslik, altBaslik, sag, children, baslikGizli, yukleniyor }: { baslik: string; altBaslik?: string; sag?: ReactNode; children?: ReactNode; baslikGizli?: boolean; yukleniyor?: boolean }) {
+  const tema = useTema();
+  const bolumler: readonly string[] = useSegments();
+  const geri = !KOK_BOLUMLER.includes(bolumler[0] ?? "(sekmeler)");
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: tema.zemin }}>
       <LinearGradient
@@ -18,15 +36,16 @@ export function Ekran({ baslik, altBaslik, sag, children, baslikGizli }: { basli
       />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40, gap: BOYUT.bosluk, maxWidth: 720, width: "100%", alignSelf: "center" }}>
         {!baslikGizli && (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <View style={{ flex: 1 }}>
-              <Metin tur="baslik" accessibilityRole="header">{baslik}</Metin>
-              {altBaslik && <Metin tur="kucuk" soluk>{altBaslik}</Metin>}
+          <View style={{ gap: 6 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              {geri && <Geri />}
+              <Metin tur="baslik" accessibilityRole="header" stil={{ flex: 1 }}>{baslik}</Metin>
+              {sag}
             </View>
-            {sag}
+            {altBaslik && <Metin tur="kucuk" soluk>{altBaslik}</Metin>}
           </View>
         )}
-        {children}
+        {yukleniyor ? <ActivityIndicator color={tema.vurguMetin} size="large" style={{ marginTop: 60 }} /> : children}
       </ScrollView>
     </SafeAreaView>
   );

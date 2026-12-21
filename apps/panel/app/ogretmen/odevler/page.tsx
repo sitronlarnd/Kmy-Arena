@@ -6,7 +6,7 @@ import { paneliKoru } from "@/lib/yetki";
 
 export const dynamic = "force-dynamic";
 
-interface Odev { id: string; baslik: string; son_tarih: string; olusturma: string; soru_sayisi: number; zorluk_modu: string; kazanimlar: string[]; atanan: number; biten: number; dogruluk: number | null }
+interface Odev { id: string; baslik: string; son_tarih: string; olusturma: string; soru_sayisi: number; zorluk_modu: string; kazanimlar: string[]; konular: string[] | null; siniflar: string[] | null; atanan: number; biten: number; dogruluk: number | null }
 
 export default async function Odevler({ searchParams }: { searchParams: Promise<{ yeni?: string }> }) {
   await paneliKoru("ogretmen");
@@ -30,17 +30,24 @@ export default async function Odevler({ searchParams }: { searchParams: Promise<
       <Kart genis baslik="Yeni ödev" aciklama="Uyarlamalı modda her öğrenci kendi seviyesinde soru alır; ödevin tamamlanması soru sayısına göre izlenir.">
         <div style={{ marginTop: 14 }}><OdevFormu siniflar={siniflar.filter((x) => x.ogretmenim)} dersler={dersler} /></div>
       </Kart>
-      {odevler.map((o) => (
-        <Kart key={o.id} baslik={o.baslik}>
-          <p>{o.kazanimlar?.join(", ")} · {o.soru_sayisi} soru · {o.zorluk_modu === "sabit" ? "sabit zorluk" : "uyarlamalı"}</p>
-          <div style={{ display: "flex", justifyContent: "space-between", margin: "12px 0 6px" }}>
-            <strong>{o.biten}/{o.atanan} bitirdi</strong>
-            <span className={`rozet ${Date.parse(o.son_tarih) < Date.now() ? "yanlis" : "altin"}`}>Son: {tarih(o.son_tarih, true)}</span>
-          </div>
-          <Cubuk oran={o.atanan ? o.biten / o.atanan : 0} />
-          <p style={{ marginTop: 8 }}>Doğruluk: {o.dogruluk === null ? "—" : `%${o.dogruluk}`}</p>
-        </Kart>
-      ))}
+      {odevler.map((o) => {
+        const gecti = Date.parse(o.son_tarih) < Date.now();
+        return (
+          <Kart key={o.id}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 6 }}>
+              <span className="rozet vurgu">{o.siniflar?.join(", ") ?? "Sınıfsız"}</span>
+              <span className={`rozet ${gecti ? "" : "altin"}`}>{gecti ? "Süresi doldu" : "Son"}: {tarih(o.son_tarih, !gecti)}</span>
+            </div>
+            <h3>{o.baslik}</h3>
+            <ul className="konu-listesi">{(o.konular ?? o.kazanimlar ?? []).slice(0, 3).map((k) => <li key={k}>{k}</li>)}{(o.konular?.length ?? 0) > 3 && <li>+{(o.konular?.length ?? 0) - 3} konu</li>}</ul>
+            <div style={{ display: "flex", justifyContent: "space-between", margin: "12px 0 6px" }}>
+              <strong>{o.biten}/{o.atanan} bitirdi</strong>
+              <span className="soluk kucuk">{o.soru_sayisi} soru · {o.dogruluk === null ? "henüz çözüm yok" : `%${o.dogruluk} doğru`}</span>
+            </div>
+            <Cubuk oran={o.atanan ? o.biten / o.atanan : 0} />
+          </Kart>
+        );
+      })}
     </PanelKabugu>
   );
 }

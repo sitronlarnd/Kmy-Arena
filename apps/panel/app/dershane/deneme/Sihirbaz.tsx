@@ -56,7 +56,7 @@ export function DenemeSihirbazi() {
             if (r.id) router.push(`/dershane/deneme/${r.id}`);
           })}>
             <input name="ad" required placeholder="Deneme adı (ör. LGS Deneme 3)" className="alan" />
-            <input name="tarih" type="date" required className="alan" defaultValue={new Date().toISOString().slice(0, 10)} />
+            <input name="tarih" type="date" required className="alan" defaultValue={new Date().toLocaleDateString("sv-SE")} />
             <select name="sinav" className="alan"><option>LGS</option><option>TYT</option><option>AYT</option><option>YDT</option></select>
             <button className="dugme" disabled={bekliyor}>{bekliyor ? "Aktarılıyor…" : "İçe aktar"}</button>
           </form>

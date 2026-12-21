@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { hataMetni, panelRpc } from "@/lib/panel";
+import { hataMetni, istanbulZamani, panelRpc } from "@/lib/panel";
 
 export interface EylemSonucu { tamam?: string; hata?: string }
 
@@ -30,7 +30,7 @@ export async function odevOlustur(_o: EylemSonucu, f: FormData): Promise<EylemSo
       p_soru_sayisi: Math.min(50, Math.max(3, Number(f.get("soru_sayisi")) || 10)),
       p_zorluk_modu: f.get("zorluk_modu") === "sabit" ? "sabit" : "uyarlamali",
       p_sabit_zorluk: Math.min(10, Math.max(1, Number(f.get("sabit_zorluk")) || 5)),
-      p_son_tarih: new Date(String(f.get("son_tarih"))).toISOString(),
+      p_son_tarih: istanbulZamani(String(f.get("son_tarih"))),
     });
   } catch (e) {
     return { hata: hataMetni(e) };
@@ -69,7 +69,7 @@ export async function rehberlikNotu(_o: EylemSonucu, f: FormData): Promise<Eylem
   try {
     await panelRpc("panel_rehberlik_not", {
       p_ogrenci: String(f.get("ogrenci")), p_tur: ["gorusme", "hedef"].includes(String(f.get("tur"))) ? f.get("tur") : "not",
-      p_metin: metin.slice(0, 2000), p_plan: plan ? new Date(plan).toISOString() : null,
+      p_metin: metin.slice(0, 2000), p_plan: plan ? istanbulZamani(plan) : null,
     });
     revalidatePath(`/ogretmen/ogrenci/${String(f.get("ogrenci"))}`);
     return { tamam: "Not kaydedildi." };

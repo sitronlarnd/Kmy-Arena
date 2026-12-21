@@ -1,7 +1,7 @@
 import { OZELLIKLER } from "@kmy/shared";
 import { t } from "@kmy/shared/i18n";
 import { router } from "expo-router";
-import { Award, BookOpen, Brain, Coins, Compass, Palette, ShoppingBag, Sparkles, Target, Wind, Zap, type LucideIcon } from "lucide-react-native";
+import { ArrowRight, Award, BookOpen, Brain, Coins, Compass, Palette, ShoppingBag, Sparkles, Target, Wind, Zap, type LucideIcon } from "lucide-react-native";
 import { View } from "react-native";
 import { Ekran } from "@/bilesenler/Ekran";
 import { HesapAyarlari } from "@/bilesenler/HesapAyarlari";
@@ -29,14 +29,14 @@ export default function Profil() {
   const enCok = Math.max(10, ...OZELLIKLER.map((o) => i?.ozellik_puanlari[o] ?? 0));
   return (
     <Ekran baslik={t("sekmeler.profil")}>
-      <Kart gradyan={["#2A1F6B", tema.yuzey]} sira={0}>
+      <Kart gradyan={["#3A2C8C", "#1B1E45"]} sira={0}>
         <View style={{ alignItems: "center", gap: 8 }}>
           <Basilabilir onPress={() => router.push("/karakter")} etiket={t("oyun.karakter")}>
             <Avatar tur={oyun?.karakter?.tur} seviye={oyun?.seviye} cerceve={oyun?.karakter?.cerceve} arkaPlan={oyun?.karakter?.arka_plan} kostum={oyun?.karakter?.kostum} boyut={112} />
           </Basilabilir>
-          <Metin tur="baslik">{profil?.takma_ad ?? "-"}</Metin>
+          <Metin tur="baslik" renk="#fff">{profil?.takma_ad ?? "-"}</Metin>
           {oyun?.karakter?.unvan && <Etiket metin={oyun.karakter.unvan} renk={OYUN.xp} ikon={Award} />}
-          <Metin tur="kucuk" soluk>{dershane?.ad ?? ""}</Metin>
+          <Metin tur="kucuk" renk="#ffffffcc">{dershane?.ad ?? ""}</Metin>
         </View>
       </Kart>
 
@@ -57,7 +57,7 @@ export default function Profil() {
               </View>
             ))}
           </View>
-          <Kart sira={4}>
+          <Kart sira={4} onPress={() => router.push("/gelisim")}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
               <Halka oran={oran} boyut={84} kalinlik={9} gradyan={GRADYAN.dogru}>
                 <Metin tur="altbaslik">%{Math.round(oran * 100)}</Metin>
@@ -65,7 +65,9 @@ export default function Profil() {
               <View style={{ flex: 1 }}>
                 <Metin tur="altbaslik">{t("profil.dogruOrani")}</Metin>
                 <Metin tur="kucuk" soluk>{t("soru.dogruSayisi", { dogru: i.toplam_dogru, toplam: i.toplam_cevap })}</Metin>
+                <Metin tur="kucuk" renk={tema.vurguMetin}>{t("arena.gelisim")}</Metin>
               </View>
+              <ArrowRight size={20} color={tema.vurguMetin} />
             </View>
           </Kart>
           <Bolum baslik={t("profil.ozellikler")} ikon={Sparkles} />

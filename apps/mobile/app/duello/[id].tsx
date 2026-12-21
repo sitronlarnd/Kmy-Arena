@@ -178,7 +178,7 @@ export default function DuelloOyun() {
             </View>
           </Basilabilir>
           <Metin tur="altbaslik" stil={{ flex: 1 }}>{t("duello.baslik")}</Metin>
-          {d && <Etiket metin={t(`duello.mod_${d.mod}` as MetinAnahtari)} renk={tema.vurgu} />}
+          {d && <Etiket metin={t(`duello.mod_${d.mod}` as MetinAnahtari)} renk={tema.vurguMetin} />}
         </View>
         {hata && <Metin renk={tema.yanlis}>{hata}</Metin>}
         {!d && !hata && <Metin soluk>{t("ortak.yukleniyor")}</Metin>}

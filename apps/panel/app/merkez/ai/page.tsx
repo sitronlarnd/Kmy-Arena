@@ -85,8 +85,7 @@ export default async function AiMerkezi() {
     kirilim.set(k, m);
   }
   return (
-    <PanelKabugu baslik="Soru havuzu ve AI" panel="merkez" aktif="/merkez/ai">
-      <p className="yol tam"><a href="/merkez">Merkez</a> / Soru havuzu ve AI</p>
+    <PanelKabugu baslik="Soru havuzu" panel="merkez" aktif="/merkez/ai">
 
       <section className="kart tam">
         <h3>Soru kaynağı</h3>

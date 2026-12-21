@@ -1,7 +1,7 @@
 import { faturaEkle, faturaOdendi, ucretAyarla } from "@/app/merkez/merkez-eylemleri";
 import { KayitDugmesi, KayitFormu } from "@/bilesenler/Kayit";
-import { Kart, Metrik, PanelKabugu } from "@/bilesenler/PanelKabugu";
-import { tarih } from "@/lib/panel";
+import { Kart, Metrik, Metrikler, PanelKabugu } from "@/bilesenler/PanelKabugu";
+import { bugunIstanbul, tarih } from "@/lib/panel";
 import { servis } from "@/lib/servis";
 import { merkezYetkisi, paneliKoru } from "@/lib/yetki";
 
@@ -15,7 +15,7 @@ export default async function Finans() {
     s.from("fatura").select("id, donem, tutar, vade, durum, odeme_tarihi, aciklama, dershane:dershane_id(ad)").order("vade", { ascending: false }).limit(200),
     s.from("dershane").select("id, ad, aylik_ucret, lisans_durumu").eq("bireysel", false).order("ad"),
   ]);
-  const bugun = new Date().toISOString().slice(0, 10);
+  const bugun = bugunIstanbul();
   type F = { id: string; donem: string; tutar: number; vade: string; durum: string; odeme_tarihi: string | null; aciklama: string | null; dershane: { ad: string } | null };
   const l = (faturalar ?? []) as unknown as F[];
   const geciken = l.filter((f) => f.durum === "bekliyor" && f.vade < bugun);
@@ -23,8 +23,11 @@ export default async function Finans() {
   const tl = (n: number) => `${n.toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺`;
   return (
     <PanelKabugu baslik="Faturalar ve ödemeler" panel="merkez" aktif="/merkez/finans" yol="Ödemeler havale/EFT ile elle işaretlenir. Vadesi 15 günü geçen faturada dershane 'gecikmiş' olur ve kurucuya e-posta gider; 30 günde öğrenci uygulaması salt okunur moda geçer (veriler silinmez).">
-      <Metrik deger={tl(mrr)} etiket="MRR" renk="#f5a400" ikon="₺" />
-      <Metrik deger={geciken.length} etiket={`Geciken fatura · ${tl(geciken.reduce((a, f) => a + Number(f.tutar), 0))}`} renk="#e5354f" ikon="!" />
+      <Metrikler sutun={2}>
+        <Metrik deger={tl(mrr)} etiket="MRR" renk="#f5a400" ikon="para" />
+        <Metrik deger={geciken.length} etiket={`Geciken fatura · ${tl(geciken.reduce((a, f) => a + Number(f.tutar), 0))}`} renk="#e5354f" ikon="uyari" />
+      </Metrikler>
+      <div className="ikili">
       <Kart baslik="Fatura kes">
         <KayitFormu eylem={faturaEkle} dugme="Ekle">
           <select name="dershane" required className="alan">{(dershaneler ?? []).map((d) => <option key={d.id as string} value={d.id as string}>{d.ad as string}</option>)}</select>
@@ -43,6 +46,7 @@ export default async function Finans() {
           </KayitFormu>
         ))}
       </Kart>
+      </div>
       <Kart genis baslik="Faturalar">
         <table className="tablo"><thead><tr><th>Dershane</th><th>Dönem</th><th>Tutar</th><th>Vade</th><th>Durum</th></tr></thead>
           <tbody>{l.map((f) => (

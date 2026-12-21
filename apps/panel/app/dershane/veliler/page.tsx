@@ -25,7 +25,7 @@ export default async function Veliler() {
   const toplam = satir.reduce((a, x) => a + x.toplam, 0), b = satir.reduce((a, x) => a + x.bagli, 0);
   return (
     <PanelKabugu baslik="Veli bağlantıları" panel="dershane" aktif="/dershane/veliler">
-      <Metrik deger={`%${toplam ? Math.round((b / toplam) * 100) : 0}`} etiket={`Veli bağlantı oranı (${b}/${toplam})`} renk="#7c5cfa" ikon="♡" />
+      <Metrik deger={`%${toplam ? Math.round((b / toplam) * 100) : 0}`} etiket={`Veli bağlantı oranı (${b}/${toplam})`} renk="#7c5cfa" ikon="rehber" />
       <Kart genis baslik="Toplu veli davet kartı" aciklama="Seçtiğiniz sınıfta velisi bağlanmamış her öğrenci için kişiye özel kod üretilir. Kartları yazdırıp öğrenciyle eve gönderin; veli kodla katıldığında çocuğuyla otomatik bağlanır ve veli onayı verilmiş olur.">
         <KayitFormu eylem={veliKodlari} dugme="Kodları üret">
           <select name="sinif" required className="alan">{sl.map((c) => <option key={c.id} value={c.id}>{c.ad} · {c.sube?.ad}</option>)}</select>

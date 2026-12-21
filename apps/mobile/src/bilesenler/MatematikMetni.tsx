@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { WebView } from "react-native-webview";
 import { kacir, kalinParcalar, matematikVarMi, mdHtml } from "@/lib/md";
+import { yazi } from "@/lib/tema";
 
 const KATEX_CSS = "https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css";
 
@@ -23,9 +24,9 @@ window.addEventListener('load',b);new ResizeObserver(b).observe(document.getElem
   );
   if (!matematikVarMi(md)) {
     return (
-      <Text style={{ color: renk, fontSize: boyut, lineHeight: boyut * 1.5 }}>
+      <Text style={[yazi("normal"), { color: renk, fontSize: boyut, lineHeight: boyut * 1.5 }]}>
         {kalinParcalar(md).map((p, i) => (
-          <Text key={i} style={p.kalin ? { fontWeight: "800" } : undefined}>{p.metin}</Text>
+          <Text key={i} style={p.kalin ? yazi("siyah") : undefined}>{p.metin}</Text>
         ))}
       </Text>
     );

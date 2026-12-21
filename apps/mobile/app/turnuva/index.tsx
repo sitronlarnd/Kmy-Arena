@@ -1,7 +1,7 @@
 import { t } from "@kmy/shared/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import { Crown, Swords } from "lucide-react-native";
+import { Crown, Swords, Trophy } from "lucide-react-native";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { Ekran } from "@/bilesenler/Ekran";
@@ -58,8 +58,9 @@ export function TurnuvaListesi({ filtre }: { filtre?: string }) {
                 <Metin tur="altbaslik">{tr.ad}</Metin>
                 <Metin tur="kucuk" soluk>{tr.ders}{tr.odul ? ` · ${t("turnuva.odul", { odul: tr.odul })}` : ""}</Metin>
               </View>
-              {tr.durum === "iptal" ? <Etiket metin={t("turnuva.iptal")} renk={tema.yanlis} /> : tr.durum === "bitti" ? <Etiket metin={t("turnuva.sampiyon", { ad: tr.kazanan ?? "" })} renk={OYUN.altin} /> : <Etiket metin={turAdi(tr.tur, turSayisi)} renk={tema.vurgu} />}
+              {tr.durum === "iptal" ? <Etiket metin={t("turnuva.iptal")} renk={tema.yanlis} /> : tr.durum === "bitti" ? null : <Etiket metin={turAdi(tr.tur, turSayisi)} renk={tema.vurguMetin} />}
             </View>
+            {tr.durum === "bitti" && <View style={{ flexDirection: "row" }}><Etiket metin={t("turnuva.sampiyon", { ad: tr.kazanan ?? "" })} renk={OYUN.altin} ikon={Trophy} /></View>}
             {tr.macim && tr.durum === "surdu" && (
               tr.macim.durum === "bitti" ? null :
               <Dugme tur="ates" ikon={Swords} baslik={hazirlaniyor ? t("turnuva.macHazirlaniyor") : t("turnuva.maciniOyna")} onPress={() => void oyna(tr)} />

@@ -27,7 +27,7 @@ export function HocaIcerigi({ sonuc }: { sonuc: CevapYaniti }) {
       {k && (
         <Kart vurgu={tema.vurgu}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <PlayCircle size={20} color={tema.vurgu} />
+            <PlayCircle size={20} color={tema.vurguMetin} />
             <View style={{ flex: 1 }}>
               <Metin tur="altbaslik">{t("hoca.konuAnlatimi")}</Metin>
               <Metin tur="kucuk" soluk>{k.baslik} · {k.ogretmen}</Metin>

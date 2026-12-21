@@ -97,8 +97,8 @@ export default function ToplulukDetay() {
           {d.ai_cozum && (
             <Kart vurgu={tema.vurgu}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Bot size={18} color={tema.vurgu} />
-                <Metin tur="kucuk" renk={tema.vurgu}>{t("topluluk.aiCozum")}</Metin>
+                <Bot size={18} color={tema.vurguMetin} />
+                <Metin tur="kucuk" renk={tema.vurguMetin}>{t("topluluk.aiCozum")}</Metin>
               </View>
               <MatematikMetni md={d.ai_cozum} renk={tema.metin} boyut={BOYUT.govde} />
             </Kart>
@@ -112,7 +112,7 @@ export default function ToplulukDetay() {
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 <Metin tur="altbaslik" stil={{ fontSize: 15 }}>{c.benim ? "Sen" : c.cevaplayan}</Metin>
                 {c.mentor && <Etiket metin={t("topluluk.mentor")} renk={OYUN.altin} ikon={GraduationCap} />}
-                {c.sik && <Etiket metin={c.sik} renk={tema.vurgu} />}
+                {c.sik && <Etiket metin={c.sik} renk={tema.vurguMetin} />}
                 <Metin tur="kucuk" soluk stil={{ marginLeft: "auto" }}>{ne_zaman(c.olusturma)}</Metin>
               </View>
               <MatematikMetni md={c.aciklama} renk={tema.metin} boyut={BOYUT.govde} />
