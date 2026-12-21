@@ -52,5 +52,7 @@ if (import.meta.filename === process.argv[1]) {
     bekle();
   }, 60_000 - (Date.now() % 60_000) + 250);
   bekle();
+  // İlk kurulumda havuz boştur; açılışta bir kez doldurulur (doluysa hiçbir şey yapmaz)
+  setTimeout(() => void calistir("/api/cron/havuz-doldur"), 20_000);
   for (const s of ["SIGTERM", "SIGINT"]) process.on(s, () => process.exit(0));
 }

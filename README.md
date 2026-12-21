@@ -51,7 +51,7 @@ cp .env.example .env                          # değerleri doldur
 
 ### Supabase
 
-1. Supabase Cloud'da **Frankfurt (eu-central-1)** bölgesinde proje aç.
+1. Supabase Cloud'da proje aç (canlı proje Londra, eu-west-2 bölgesinde).
 2. Migration + seed: GitHub → Actions → **Supabase'e yükle** → Run workflow (gizli değer `SUPABASE_DB_URL` = Connect → Session pooler adresi). Yerelden: `SUPABASE_DB_URL=... bash scripts/db-yukle.sh [--seed]`. Uygulanan migration'lar `kmy_migration` tablosunda tutulur; yeni migration gelince aynı işi yeniden çalıştır.
 3. `--seed` / "Demo verilerini de yükle" yalnızca demo projesinde (demo hesaplar içerir).
 4. Auth → URL Configuration'a panel ve web adreslerini ekle.

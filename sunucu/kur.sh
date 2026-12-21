@@ -2,6 +2,7 @@
 # KMY Arena'yı bu sunucuya kurar ya da günceller. KMYAI'nin dosyalarına, konteynerlerine ve pm2 süreçlerine dokunmaz.
 #
 #   bash sunucu/kur.sh          # derle ve başlat (güncellemede de aynı komut)
+#   bash sunucu/kur.sh hepsi    # ilk kurulum: bilgileri sorar, kurar, alan adlarını açar
 #   bash sunucu/kur.sh nginx    # alan adlarını Nginx'e ekle ve HTTPS sertifikası al (bir kez)
 #   bash sunucu/kur.sh durum    # konteynerler ve sağlık
 #   bash sunucu/kur.sh kaldir   # Arena konteynerlerini durdurup sil (veriler Supabase'de kalır)
@@ -9,9 +10,24 @@ set -euo pipefail
 cd "$(dirname "$0")"
 hata() { echo "✖ $*" >&2; exit 1; }
 command -v docker >/dev/null || hata "Docker kurulu değil."
-[ -f .env ] || { cp .env.ornek .env; chmod 600 .env; hata "sunucu/.env oluşturuldu. İçine Supabase değerlerini yazıp komutu yeniden çalıştır."; }
+[ -f .env ] || cp .env.ornek .env
 chmod 600 .env
 oku() { sed -n "s/^$1=//p" .env | tail -1; }
+yaz() { local g; g="$(mktemp)"; A="$1" D="$2" awk 'index($0, ENVIRON["A"] "=") == 1 { print ENVIRON["A"] "=" ENVIRON["D"]; next } { print }' .env > "$g"; cat "$g" > .env; rm -f "$g"; }
+# Boş Supabase değerleri tek tek sorulur; yapıştırılan anahtar ekranda görünmez.
+if [ -t 0 ]; then
+  for d in SUPABASE_URL SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY; do
+    while [ -z "$(oku $d)" ]; do
+      case $d in
+        SUPABASE_URL) read -rp "Supabase Project URL (https://….supabase.co): " v; v="$(printf %s "$v" | tr -d '[:space:]')"; v="${v%/}"; [[ "$v" =~ ^https://[a-z0-9.-]+$ ]] || { echo "  https:// ile başlayan adresi yapıştır."; continue; } ;;
+        *) [ $d = SUPABASE_ANON_KEY ] && ad="anon public (ya da publishable)" || ad="service_role (ya da secret)"
+           read -rsp "Supabase $ad anahtarı (yapıştırınca görünmez, Enter'a bas): " v; echo; v="$(printf %s "$v" | tr -d '[:space:]')"
+           [ "${#v}" -ge 30 ] || { echo "  Anahtar eksik görünüyor, yeniden yapıştır."; continue; } ;;
+      esac
+      yaz $d "$v"
+    done
+  done
+fi
 [ -n "$(oku CRON_SECRET)" ] || { SIR="$(openssl rand -hex 24)"; if grep -q '^CRON_SECRET=' .env; then sed -i "s/^CRON_SECRET=.*/CRON_SECRET=$SIR/" .env; else echo "CRON_SECRET=$SIR" >> .env; fi; }
 for d in SUPABASE_URL SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY ALAN_SITE ALAN_PANEL ALAN_API ALAN_UYGULAMA; do [ -n "$(oku $d)" ] || hata "sunucu/.env içinde $d boş."; done
 DC=(docker compose -f docker-compose.yml)
@@ -28,6 +44,10 @@ saglik() {
 }
 
 case "${1:-kur}" in
+  hepsi)
+    bash ./kur.sh kur
+    bash ./kur.sh nginx
+    ;;
   kur)
     # Port başka bir programdaysa dur.
     for p in PORT_API PORT_PANEL PORT_SITE PORT_UYGULAMA; do
@@ -53,7 +73,6 @@ case "${1:-kur}" in
   nginx)
     command -v nginx >/dev/null || hata "Nginx kurulu değil."
     D=/etc/nginx/sites-available/kmy-arena.conf; B=/etc/nginx/sites-enabled/kmy-arena.conf
-    [ -e "$D" ] && hata "$D zaten var. Yeniden yazmak için önce onu sil."
     blok() { cat <<N
 server {
   listen 80;
@@ -72,12 +91,15 @@ server {
 }
 N
     }
+    # Dosya varsa dokunulmaz (certbot içine HTTPS yazmıştır); yalnızca eksik sertifikalar tamamlanır.
+    if [ ! -e "$D" ]; then
     { echo "# KMY Arena — sunucu/kur.sh nginx üretti"; blok "$(oku ALAN_SITE)" "$(oku PORT_SITE)"; blok "$(oku ALAN_UYGULAMA)" "$(oku PORT_UYGULAMA)"; blok "$(oku ALAN_PANEL)" "$(oku PORT_PANEL)"; blok "$(oku ALAN_API)" "$(oku PORT_API)"; } > "$D"
-    ln -s "$D" "$B"
+    ln -sf "$D" "$B"
     if ! nginx -t; then rm -f "$B" "$D"; hata "Nginx ayarı geçersiz; eklenen dosya geri alındı, KMYAI etkilenmedi."; fi
     systemctl reload nginx
+    fi
     command -v certbot >/dev/null || hata "Certbot yok; sertifika elle alınmalı."
-    for a in ALAN_SITE ALAN_UYGULAMA ALAN_PANEL ALAN_API; do certbot --nginx --redirect --non-interactive --agree-tos -d "$(oku $a)" || hata "$(oku $a) için sertifika alınamadı. Cloudflare'de DNS kaydını ve bulutun gri (DNS only) olduğunu kontrol et."; done
+    for a in ALAN_SITE ALAN_UYGULAMA ALAN_PANEL ALAN_API; do certbot --nginx --redirect --keep-until-expiring --non-interactive --agree-tos -d "$(oku $a)" || hata "$(oku $a) için sertifika alınamadı. Cloudflare'de DNS kaydını ve bulutun gri (DNS only) olduğunu kontrol et, sonra aynı komutu yeniden çalıştır."; done
     echo "✔ Hazır: https://$(oku ALAN_SITE)"
     ;;
   durum) "${DC[@]}" ps; saglik ;;

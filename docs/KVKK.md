@@ -6,9 +6,9 @@
 
 - **Dershane:** veri sorumlusu. **Platform (KMY Arena):** veri işleyen. Dershane sözleşmesine veri işleme eki konacak.
 
-## Yurt dışı aktarım: veritabanı Frankfurt'ta
+## Yurt dışı aktarım: veritabanı Londra'da
 
-Veritabanı ve dosya depolama Supabase'de, **AB'de (Frankfurt)** çalışır; panel ve API Contabo'daki
+Veritabanı ve dosya depolama Supabase'de, **Birleşik Krallık'ta (Londra, eu-west-2)** çalışır; panel ve API Contabo'daki
 sunucudadır, trafik Cloudflare üzerinden geçer. Sunucunun ülkesi Contabo panelinden teyit edilip
 aydınlatma metnine yazılmalı. Bu, KVKK
 kapsamında **yurt dışına aktarım** sayılır. Yapılacaklar (avukatla teyit edilecek):

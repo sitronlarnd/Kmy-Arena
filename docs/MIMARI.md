@@ -8,7 +8,7 @@
      └───────────────────────────────────────────────┬───────────────┘
  iOS ──► anon anahtar + kullanıcı JWT (RLS)            │ service role (yalnızca sunucu)
             ▼                                        ▼
- ┌──────────────────────── Supabase Cloud (Frankfurt) ───────────────────────────┐
+ ┌──────────────────────── Supabase Cloud (Londra) ─────────────────────────────┐
  │ Auth · Postgres (RLS, RBAC, Postgres fonksiyonları) · Storage · Realtime       │
  └───────────────────────────────────────────────────────────────────────────────┘
 ```

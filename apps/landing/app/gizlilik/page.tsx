@@ -33,7 +33,7 @@ export default function Gizlilik() {
       </ul>
 
       <h2>6. Yurt dışına aktarım</h2>
-      <p>Veriler, altyapı hizmet sağlayıcılarımızın Avrupa Birliği’ndeki veri merkezlerinde saklanır (veritabanı: Supabase, Frankfurt; uygulama sunucusu: Contabo; ağ koruması: Cloudflare). Bu aktarım KVKK m.9’a uygun mekanizmalarla yapılır.</p>
+      <p>Veriler, altyapı hizmet sağlayıcılarımızın yurt dışındaki veri merkezlerinde saklanır (veritabanı: Supabase, Londra, Birleşik Krallık; uygulama sunucusu: Contabo; ağ koruması: Cloudflare). Bu aktarım KVKK m.9’a uygun mekanizmalarla yapılır.</p>
 
       <h2>7. Saklama süresi ve silme</h2>
       <ul>

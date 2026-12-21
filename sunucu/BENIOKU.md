@@ -14,49 +14,27 @@ Veritabanı ve giriş sistemi Supabase'de kalır; sunucuya veritabanı kurulmaz.
 
 ## İlk kurulum
 
-**0. Veritabanı.** Kod `main` dalına alındıktan sonra GitHub → Actions → **Supabase'e yükle** → Run workflow (alanları boş bırak). Yeni tabloları ekler; sunucu bundan sonra kurulmalı.
+**1. Veritabanı.** GitHub → Actions → **Supabase'e yükle** → Run workflow (alanları boş bırak).
 
-**1. Cloudflare → DNS.** Dört A kaydı ekle, hepsi sunucunun IP'sine: `arena`, `arena-app`, `arena-panel`, `arena-api`. Kurulum bitene kadar bulut simgesi **gri** (DNS only) kalsın.
+**2. Cloudflare → DNS.** Dört A kaydı ekle, hepsi sunucunun IP'sine: `arena`, `arena-app`, `arena-panel`, `arena-api`. Kurulum bitene kadar bulut simgesi **gri** (DNS only) kalsın.
 
-**2. Depo anahtarı.** Sunucudaki KMYAI anahtarı yalnızca o depoyu açar; Arena için ayrı bir anahtar gerekir:
-
-```bash
-ssh-keygen -t ed25519 -N "" -f ~/.ssh/kmy_arena_deploy && cat ~/.ssh/kmy_arena_deploy.pub
-```
-
-Çıkan satırı GitHub → Kmy-Arena → Settings → Deploy keys → Add deploy key bölümüne yapıştır (yazma izni verme).
-
-**3. İndir.**
+**3. Sunucuda tek komut.** Supabase → Project Settings → API sayfasındaki üç değeri sorar, derler, başlatır, alan adlarını ve HTTPS'i açar. Yarıda kalırsa aynı komut kaldığı yerden sürer:
 
 ```bash
-GIT_SSH_COMMAND="ssh -i ~/.ssh/kmy_arena_deploy -o IdentitiesOnly=yes" git clone git@github.com:sitronlarnd/Kmy-Arena.git /opt/kmy-arena && git -C /opt/kmy-arena config core.sshCommand "ssh -i ~/.ssh/kmy_arena_deploy -o IdentitiesOnly=yes"
+git clone https://github.com/sitronlarnd/Kmy-Arena.git /opt/kmy-arena 2>/dev/null; cd /opt/kmy-arena && git pull && bash sunucu/kur.sh hepsi
 ```
 
-**4. Ayar dosyası.** Supabase → Project Settings → API sayfasındaki üç değeri yaz (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`):
+Depo gizliye alınırsa önce sunucuya salt okunur bir deploy anahtarı eklemek gerekir (`ssh-keygen`, GitHub → Settings → Deploy keys).
 
-```bash
-cd /opt/kmy-arena && cp sunucu/.env.ornek sunucu/.env && chmod 600 sunucu/.env && nano sunucu/.env
-```
+Derleme en çok 2 çekirdek ve 3,5 GB bellek kullanır. Nginx ayarı hatalı çıkarsa kendini geri alır, KMYAI'nin sitesi açık kalır. Soru havuzu ilk açılışta kendiliğinden dolar.
 
-**5. Kur.** Derleme en çok 2 çekirdek ve 3,5 GB bellek kullanır:
+**4. Cloudflare'de** dört kaydın bulutunu turuncuya çevir. SSL modu "Full (strict)" olmalı.
 
-```bash
-cd /opt/kmy-arena && bash sunucu/kur.sh
-```
+**5. Supabase → Authentication → URL Configuration:** Site URL `https://arena-app.kmyai.cloud`, Redirect URLs'e `https://arena-panel.kmyai.cloud/**` ekle.
 
-**6. Alan adları ve HTTPS.** Yalnızca bir kez. Ayar hatalıysa kendini geri alır, KMYAI'nin sitesi açık kalır:
+**6. Örnek dershane.** Havuz dolunca **Supabase'e yükle** işini `yayin_dosya` = `04_ornek_dershane.sql` ile çalıştır.
 
-```bash
-cd /opt/kmy-arena && bash sunucu/kur.sh nginx
-```
-
-**7. Cloudflare'de** dört kaydın bulutunu turuncuya çevir. SSL modu "Full (strict)" olmalı.
-
-**8. Supabase → Authentication → URL Configuration:** Site URL `https://arena-app.kmyai.cloud`, Redirect URLs'e `https://arena-panel.kmyai.cloud/**` ekle.
-
-**9. Soruları ve örnek dershaneyi yükle.** Panelde Merkez → Soru havuzu → **Bütün havuzu doldur**. Bitince GitHub'da **Supabase'e yükle** işini bu kez `yayin_dosya` = `04_ornek_dershane.sql` ile çalıştır.
-
-**10. Vercel'i kapat.** Dört adres açılıyorsa Vercel'deki Arena projelerini sil ya da duraklat. İkisi birden açık kalırsa zamanlanmış işler (bildirim, lig kapanışı) iki kez çalışır.
+**7. Vercel'i kapat.** Dört adres açılıyorsa Vercel'deki Arena projelerini sil ya da duraklat. İkisi birden açık kalırsa zamanlanmış işler (bildirim, lig kapanışı) iki kez çalışır.
 
 ## Güncelleme
 
